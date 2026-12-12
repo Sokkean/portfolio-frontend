@@ -15,7 +15,7 @@ const api = useApi();
 const toast = useToast();
 const current = ref<Media | null>(props.preview ?? null);
 const uploading = ref(false);
-const input = ref<HTMLInputElement | null>(null);
+const input = shallowRef<HTMLInputElement | null>(null);
 
 watch(() => props.preview, (p) => (current.value = p ?? null));
 

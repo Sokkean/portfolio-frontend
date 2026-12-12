@@ -28,7 +28,7 @@ const replay = useState<number>('hero-replay', () => 0);
 /** While the intro screen covers the hero, its particle network is paused (one canvas at a time). */
 const introDone = useState<boolean>('intro-done', () => false);
 const introCovering = computed(() => props.portal.activeFeatures.includes('portal_intro') && !introDone.value && replay.value === 0);
-const hero = ref<HTMLElement | null>(null);
+const hero = shallowRef<HTMLElement | null>(null);
 watch(replay, async () => {
   await nextTick();
   const rect = hero.value?.getBoundingClientRect();

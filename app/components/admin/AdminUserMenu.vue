@@ -7,8 +7,8 @@
 const auth = useAuthStore();
 const route = useRoute();
 const open = ref(false);
-const root = ref<HTMLElement | null>(null);
-const trigger = ref<HTMLButtonElement | null>(null);
+const root = shallowRef<HTMLElement | null>(null);
+const trigger = shallowRef<HTMLButtonElement | null>(null);
 
 const initials = computed(() =>
   (auth.user?.name ?? 'A')

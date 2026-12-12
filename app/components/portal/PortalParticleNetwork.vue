@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   links?: boolean;
 }>(), { links: true });
 
-const canvas = ref<HTMLCanvasElement | null>(null);
+const canvas = shallowRef<HTMLCanvasElement | null>(null);
 const { isDark } = useTheme();
 let network: ParticleNetwork | null = null;
 

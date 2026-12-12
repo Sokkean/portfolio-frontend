@@ -12,7 +12,7 @@ const q = ref('');
 const page = ref(1);
 const result = ref<Paginated<Media> | null>(null);
 const uploading = ref(false);
-const input = ref<HTMLInputElement | null>(null);
+const input = shallowRef<HTMLInputElement | null>(null);
 const selected = ref<Media | null>(null);
 const alt = ref('');
 

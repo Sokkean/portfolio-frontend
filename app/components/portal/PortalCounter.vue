@@ -2,7 +2,7 @@
 /** Counts up to `value` ("20+" → 0…20, then "+") when it scrolls into view. */
 const props = defineProps<{ value: string }>();
 
-const el = ref<HTMLElement | null>(null);
+const el = shallowRef<HTMLElement | null>(null);
 const match = computed(() => props.value.match(/^(\D*)(\d+)(.*)$/));
 const shown = ref(props.value);
 
