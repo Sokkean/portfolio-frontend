@@ -42,6 +42,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Server-side calls go straight to the API (no proxy hop).
     apiBase: `${apiTarget}/api`,
+    // Shared with the backend's PROXY_SECRET (server/utils/backend-headers.ts). Secret: NUXT_API_PROXY_SECRET.
+    apiProxySecret: '',
     revalidateSecret: '',
     public: {
       apiBase: '/api',
@@ -53,9 +55,8 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // Browser → /api is the backend, proxied by Nuxt on the same domain (cookies stay first-party).
-    // Production: set NUXT_API_PROXY_TARGET at build time to the backend URL (https://api.portfolio.sokkean.site).
-    '/api/**': { proxy: `${apiTarget}/api/**` },
+    // Browser → /api/** is proxied to the backend by server/routes/api/[...path].ts (same domain,
+    // cookies stay first-party), which also passes on the visitor's IP for the backend's rate limits.
     '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
     // Edge cache in production, cleared by the backend on publish (server/routes/_revalidate.post.ts).
     ...(isProd && {

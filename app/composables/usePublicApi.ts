@@ -7,14 +7,27 @@ export function usePublicBase(): string {
 }
 
 /**
+ * On the server: the visitor's IP and the shared proxy secret for the backend's rate limits
+ * (same headers as server/utils/backend-headers.ts). In the browser, the /api proxy adds them.
+ */
+function useBackendHeaders(): Record<string, string> {
+  if (!import.meta.server) return {};
+  const secret = useRuntimeConfig().apiProxySecret;
+  const headers = useRequestHeaders(['cf-connecting-ip', 'x-forwarded-for']);
+  const ip = headers['cf-connecting-ip'] ?? headers['x-forwarded-for']?.split(',')[0]?.trim();
+  return secret && ip ? { 'x-client-ip': ip, 'x-proxy-secret': secret } : {};
+}
+
+/**
  * SSR-friendly GET of a public endpoint. Unwraps the `{ data }` envelope.
  * `key` dedupes requests between components and between server and client.
  */
 export function usePublicData<T>(key: string, path: string | (() => string), options: { query?: Record<string, unknown> } = {}) {
   const base = usePublicBase();
+  const headers = useBackendHeaders();
   return useAsyncData<T>(key, async () => {
     const url = typeof path === 'function' ? path() : path;
-    const res = await $fetch<{ data: T }>(url, { baseURL: base, query: { locale: 'en', ...options.query } });
+    const res = await $fetch<{ data: T }>(url, { baseURL: base, headers, query: { locale: 'en', ...options.query } });
     return res.data;
   });
 }
