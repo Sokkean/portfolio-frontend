@@ -137,14 +137,6 @@ body {
   }
 }
 
-/* Whole-page animated background: no live blur over a moving layer (it would re-blur every frame),
-   glass keeps its look with the opaque glass color (glass-design.md, Performance). */
-html.bg-page .glass,
-html.bg-page .glass-strong {
-  background: var(--glass-bg-strong);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
 html.no-glass .glass,
 html.no-glass .glass-strong,
 html.no-glass .glass-solid {
@@ -240,6 +232,10 @@ html.anim-ready [data-reveal] .reveal-word {
 @keyframes scroll-hero-exit {
   to { opacity: 0; transform: translate3d(0, 22%, 0) scale(0.94); }
 }
+/* translate + opacity only: the particle canvas measures itself with getBoundingClientRect (no scale) */
+@keyframes scroll-bg-exit {
+  to { opacity: 0; transform: translate3d(0, 45%, 0); }
+}
 @keyframes scroll-img-parallax {
   from { transform: translate3d(0, -7%, 0) scale(1.16); }
   to { transform: translate3d(0, 7%, 0) scale(1.16); }
@@ -255,6 +251,13 @@ html.anim-ready [data-reveal] .reveal-word {
       animation: scroll-hero-exit linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
+    }
+    /* hero background moves slower than the page (parallax) and fades out as the hero leaves */
+    .scroll-bg-exit {
+      animation: scroll-bg-exit linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+      will-change: transform, opacity;
     }
     /* image moves inside its frame */
     .scroll-parallax {

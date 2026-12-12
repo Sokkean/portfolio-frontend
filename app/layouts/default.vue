@@ -20,8 +20,6 @@ const dock = computed(() => portal.value?.settings.theme?.layout === 'dock');
 /** Minimal layout: full-width top bar. Fullscreen layout: brand + Menu button opening a full-screen menu. */
 const topbar = computed(() => portal.value?.settings.theme?.layout === 'topbar');
 const fullscreen = computed(() => portal.value?.settings.theme?.layout === 'fullscreen');
-/** Background behind every page (Settings → Theme → Background → Show on: Whole page, the default). */
-const pageBackground = computed(() => portal.value?.settings.theme?.backgroundScope !== 'hero' && portal.value?.settings.theme?.background !== 'none');
 const clickEffect = computed(() =>
   isOn('portal_click_effect') && animations.value ? (portal.value?.settings.animations?.clickEffect?.type ?? 'ripple') : 'none',
 );
@@ -38,7 +36,7 @@ const themeCss = computed(() => {
 useHead({
   htmlAttrs: {
     class: computed(() =>
-      [!glass.value && 'no-glass', !animations.value && 'no-anim', pageBackground.value && 'bg-page', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
+      [!glass.value && 'no-glass', !animations.value && 'no-anim', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
         .filter(Boolean)
         .join(' '),
     ),
@@ -62,10 +60,6 @@ if (route.path !== '/') introDone.value = true;
 
 <template>
   <div v-if="portal" class="relative min-h-screen overflow-x-clip" :class="sidebar && 'lg:grid lg:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]'">
-    <!-- Fixed behind all content; paused while the intro screen covers it. -->
-    <div v-if="pageBackground" aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
-      <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="showIntro" />
-    </div>
     <PortalIntro v-if="showIntro" :portal="portal" @done="finishIntro" />
     <!-- Sidebar layout: the sidebar replaces the navbar (and the hero) on large screens -->
     <PortalDock v-if="dock" :portal="portal" />

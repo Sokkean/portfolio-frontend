@@ -20,7 +20,6 @@ const theme = ref({
   defaultMode: 'dark' as 'dark' | 'light',
   allowToggle: true,
   background: 'particles' as HeroBackground,
-  backgroundScope: 'page' as 'hero' | 'page',
   layout: 'classic' as 'classic' | 'sidebar' | 'dock' | 'topbar' | 'fullscreen',
   particles: { density: 'medium' as 'low' | 'medium' | 'high', linkDistance: 140, speed: 0.3, interactive: true, clickAddsDots: true, depthLayers: true },
 });
@@ -188,13 +187,7 @@ const customColor = computed({
           </button>
         </div>
       </AdminCard>
-      <AdminCard title="Background" description="Animated background of the portal (also behind the intro screen).">
-        <UiInput
-          v-model="theme.backgroundScope"
-          label="Show on"
-          class="mb-4 max-w-xs"
-          :options="[{ value: 'page', label: 'Whole page' }, { value: 'hero', label: 'Hero only' }]"
-        />
+      <AdminCard title="Background" description="Animated background of the hero section (also behind the intro screen).">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
             v-for="b in backgrounds"

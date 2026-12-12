@@ -52,8 +52,10 @@ const nameLines = computed(() => {
     class="relative flex items-center overflow-hidden"
     :class="[style === 'compact' ? 'pt-32 pb-8 sm:pt-40' : 'min-h-svh pt-28 pb-16', introCovering && 'hero-hold']"
   >
-    <!-- With "Whole page" the layout draws the background behind everything, so the hero has none of its own. -->
-    <PortalHeroBackground v-if="portal.settings.theme?.backgroundScope === 'hero'" :theme="portal.settings.theme" :animate="animations" :paused="introCovering" fade-bottom />
+    <!-- The animated background lives in the hero only; it drifts and fades out as the page scrolls (scroll-bg-exit). -->
+    <div class="absolute inset-0" :class="animations && 'scroll-bg-exit'">
+      <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="introCovering" fade-bottom />
+    </div>
 
     <!-- Light wave from the center (replays with the entrance) -->
     <div class="hero-wave pointer-events-none absolute top-1/2 left-1/2 size-40 rounded-full" aria-hidden="true" />
