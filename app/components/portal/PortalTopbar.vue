@@ -2,7 +2,7 @@
 import type { Portal } from '~/types/api';
 
 /**
- * Minimal layout navigation: a full-width solid top bar with a hairline below, numbered links and
+ * Minimal layout navigation: a full-width solid top bar with a hairline below, plain text links and
  * an accent underline on the active one. Phones get a Menu button that opens PortalMenuOverlay.
  */
 const props = defineProps<{ portal: Portal }>();
@@ -16,15 +16,15 @@ const menuOpen = ref(false);
     <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6" aria-label="Main">
       <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text">{{ siteBrand(portal) }}</NuxtLink>
 
-      <ol class="hidden items-center gap-8 md:flex">
-        <li v-for="(item, i) in portal.navbar" :key="item.id">
+      <ul class="hidden items-center gap-8 md:flex">
+        <li v-for="item in portal.navbar" :key="item.id">
           <NuxtLink
             :to="item.href"
             :target="item.targetBlank ? '_blank' : undefined"
-            class="group relative flex items-baseline gap-1.5 py-5 text-sm font-medium transition-colors"
+            class="group relative flex items-baseline py-5 text-sm font-medium transition-colors"
             :class="isActive(item.href) ? 'text-text' : 'text-muted hover:text-text'"
           >
-            <span class="font-mono text-[10px] text-primary">{{ String(i + 1).padStart(2, '0') }}</span>{{ item.label }}
+            {{ item.label }}
             <span
               class="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-primary transition-transform duration-300"
               :class="isActive(item.href) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"
@@ -32,7 +32,7 @@ const menuOpen = ref(false);
             />
           </NuxtLink>
         </li>
-      </ol>
+      </ul>
 
       <div class="flex items-center gap-1">
         <UiThemeToggle v-if="allowToggle" />

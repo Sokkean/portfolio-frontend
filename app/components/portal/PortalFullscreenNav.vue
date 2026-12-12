@@ -3,7 +3,7 @@ import type { Portal } from '~/types/api';
 
 /**
  * Fullscreen layout navigation: only the brand and a round Menu button stay on screen;
- * the button opens PortalMenuOverlay with giant numbered links (all screen sizes).
+ * the button opens PortalMenuOverlay with giant links (all screen sizes).
  */
 defineProps<{ portal: Portal }>();
 const menuOpen = ref(false);

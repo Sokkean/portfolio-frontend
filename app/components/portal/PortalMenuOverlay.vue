@@ -2,7 +2,7 @@
 import type { Portal } from '~/types/api';
 
 /**
- * Full-screen menu: giant numbered links, email and socials on an opaque layer.
+ * Full-screen menu: giant links, email and socials on an opaque layer.
  * Used by the Fullscreen layout (all screens) and the Minimal layout (phones).
  */
 const props = defineProps<{ portal: Portal }>();
@@ -33,7 +33,7 @@ onBeforeUnmount(() => (document.body.style.overflow = ''));
         </div>
 
         <nav class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-10 sm:px-6" aria-label="Main">
-          <ol>
+          <ul>
             <li v-for="(item, i) in portal.navbar" :key="item.id" class="enter border-b border-border first:border-t" :style="{ animationDelay: `${100 + i * 70}ms` }">
               <NuxtLink
                 :to="item.href"
@@ -42,12 +42,11 @@ onBeforeUnmount(() => (document.body.style.overflow = ''));
                 :class="isActive(item.href) ? 'text-primary' : 'text-text hover:text-primary'"
                 @click="open = false"
               >
-                <span class="w-8 font-mono text-sm text-muted">{{ String(i + 1).padStart(2, '0') }}</span>
                 <span class="text-4xl font-extrabold tracking-tight transition-transform duration-300 group-hover:translate-x-3 sm:text-6xl lg:text-7xl">{{ item.label }}</span>
                 <Icon name="lucide:arrow-up-right" class="ml-auto size-8 self-center opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true" />
               </NuxtLink>
             </li>
-          </ol>
+          </ul>
         </nav>
 
         <div class="enter mx-auto flex w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-4 px-4 pb-8 sm:px-6" style="animation-delay: 450ms">
