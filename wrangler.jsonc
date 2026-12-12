@@ -6,7 +6,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard (the one connected to the Git repo).
-  "name": "portfolio-v2",
+  "name": "portfolio-frontend",
   "account_id": "39af9130250d2201754e02008bb3f336",
   "main": ".output/server/index.mjs",
   "compatibility_date": "2026-11-01",
@@ -17,7 +17,7 @@
   },
   "observability": { "enabled": true },
 
-  // Until the domain is on Cloudflare the site is at https://portfolio-v2.<your-subdomain>.workers.dev.
+  // Until the domain is on Cloudflare the site is at https://portfolio-frontend.<your-subdomain>.workers.dev.
   "workers_dev": true,
   // "routes": [{ "pattern": "yourdomain.com", "custom_domain": true }],
 
@@ -26,7 +26,7 @@
 
   // Runtime config (plain values). Secrets: `pnpm wrangler secret put NUXT_REVALIDATE_SECRET`.
   "vars": {
-    "NUXT_PUBLIC_SITE_URL": "https://portfolio-v2.<your-subdomain>.workers.dev",
+    "NUXT_PUBLIC_SITE_URL": "https://portfolio-frontend.<your-subdomain>.workers.dev",
     // Server-side (SSR) API calls go straight to the backend.
     "NUXT_API_BASE": "https://api.portfolio.sokkean.site/api"
     // "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "",
