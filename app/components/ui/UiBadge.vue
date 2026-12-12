@@ -9,7 +9,7 @@ withDefaults(defineProps<{ color?: 'primary' | 'success' | 'danger' | 'muted' | 
       primary: 'bg-primary/15 text-primary',
       success: 'bg-success/15 text-success',
       danger: 'bg-danger/15 text-danger',
-      warning: 'bg-amber-500/15 text-amber-500',
+      warning: 'bg-warning/15 text-warning',
       muted: 'bg-text/8 text-muted',
     }[color]"
   >

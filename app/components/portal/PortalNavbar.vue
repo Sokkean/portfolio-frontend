@@ -11,33 +11,26 @@ const route = useRoute();
 const { y } = useWindowScroll();
 const { height } = useWindowSize();
 const menuOpen = ref(false);
-const activeHash = ref('');
 
 const overHero = computed(() => y.value < height.value * 0.75);
-const brand = computed(() => props.portal.settings.general?.siteName ?? props.portal.profile.fullName);
+
+/**
+ * Hide on scroll down, show again on scroll up (more room for content). Always visible near the
+ * top, while the mobile menu is open, and when it gets keyboard focus.
+ */
+const hidden = ref(false);
+let lastY = 0;
+watch(y, (now) => {
+  const delta = now - lastY;
+  if (Math.abs(delta) < 8) return; // ignore tiny jitter (trackpads, mobile address bar)
+  hidden.value = delta > 0 && now > 120 && !menuOpen.value;
+  lastY = now;
+});
+const brand = computed(() => siteBrand(props.portal));
 const allowToggle = computed(() => props.portal.settings.theme?.allowToggle !== false);
 
-/** Highlights the section in view on the home page. */
-onMounted(() => {
-  const ids = props.portal.navbar.map((n) => n.href.split('#')[1]).filter(Boolean) as string[];
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) activeHash.value = e.target.id;
-    },
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  const observe = () => ids.forEach((id) => document.getElementById(id) && observer.observe(document.getElementById(id)!));
-  observe();
-  watch(() => route.path, () => nextTick(observe));
-  onBeforeUnmount(() => observer.disconnect());
-});
-
-function isActive(href: string) {
-  const [path, hash] = href.split('#');
-  if (hash) return route.path === (path || '/') && y.value >= 200 && activeHash.value === hash;
-  if (href === '/') return route.path === '/' && (!activeHash.value || y.value < 200);
-  return route.path.startsWith(href);
-}
+/** Highlights the page / the section in view on the home page (shared with the sidebar layout). */
+const { isActive } = useActiveNav(() => props.portal.navbar);
 
 watch(() => route.fullPath, () => (menuOpen.value = false));
 watch(menuOpen, (open) => (document.body.style.overflow = open ? 'hidden' : ''));
@@ -45,7 +38,11 @@ onKeyStroke('Escape', () => (menuOpen.value = false));
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:pt-5">
+  <header
+    class="fixed inset-x-0 top-0 z-40 px-4 pt-4 transition-transform duration-300 ease-out motion-reduce:transition-none sm:pt-5"
+    :class="hidden && '-translate-y-[calc(100%+1rem)]'"
+    @focusin="hidden = false"
+  >
     <nav
       class="enter mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl px-4 transition-all duration-300 sm:px-5"
       :class="overHero ? 'glass-solid' : 'glass shadow-xl'"

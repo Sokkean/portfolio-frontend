@@ -1,22 +1,24 @@
 <script setup lang="ts">
-import type { Portal, PortalButton, PortalSection } from '~/types/api';
+import type { Portal, PortalSection } from '~/types/api';
+import type { HeroContent } from '~/utils/hero';
 
-/** Hero (bento style): name, title, photo come from Profile; texts from Portal Content. */
+/**
+ * Hero in the layout's section style (useSectionStyle); name, title, photo come from Profile, texts from Portal Content.
+ *   cards     name + typing line + buttons beside a tilted glass photo tile with floating badges
+ *   editorial giant name across the width, small round photo inline, a bottom row under a hairline
+ *   compact   short intro: "Hi, I'm …" beside a round photo, typing line, small buttons
+ */
 const props = defineProps<{
-  section: PortalSection<{ greeting?: string; description?: string; typingWords?: string[]; primaryButton?: PortalButton; secondaryButton?: PortalButton }>;
+  section: PortalSection<HeroContent>;
   portal: Portal;
 }>();
 
+const style = useSectionStyle();
 const profile = computed(() => props.portal.profile);
+const firstName = computed(() => profile.value.fullName.trim().split(/\s+/)[0]);
 const words = computed(() => (props.section.content.typingWords?.length ? props.section.content.typingWords : [profile.value.title]));
 const animations = computed(() => props.portal.settings.animations?.enabled !== false && props.portal.activeFeatures.includes('portal_animations'));
 const typing = computed(() => animations.value && props.portal.settings.animations?.typingEffect !== false);
-const buttons = computed(() =>
-  [
-    props.section.content.primaryButton && { ...props.section.content.primaryButton, variant: 'primary' as const },
-    props.section.content.secondaryButton && { ...props.section.content.secondaryButton, variant: 'secondary' as const },
-  ].filter(Boolean) as (PortalButton & { variant: 'primary' | 'secondary' })[],
-);
 /**
  * Entrance: while the intro screen covers the hero, its entrance animations are held on their
  * first frame (paused); the intro bumps this counter on click, which releases them. No re-mount,
@@ -44,13 +46,76 @@ const nameLines = computed(() => {
 </script>
 
 <template>
-  <section id="home" ref="hero" class="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16" :class="introCovering && 'hero-hold'">
-    <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="introCovering" fade-bottom />
+  <section
+    id="home"
+    ref="hero"
+    class="relative flex items-center overflow-hidden"
+    :class="[style === 'compact' ? 'pt-32 pb-8 sm:pt-40' : 'min-h-svh pt-28 pb-16', introCovering && 'hero-hold']"
+  >
+    <!-- With "Whole page" the layout draws the background behind everything, so the hero has none of its own. -->
+    <PortalHeroBackground v-if="portal.settings.theme?.backgroundScope === 'hero'" :theme="portal.settings.theme" :animate="animations" :paused="introCovering" fade-bottom />
 
     <!-- Light wave from the center (replays with the entrance) -->
     <div class="hero-wave pointer-events-none absolute top-1/2 left-1/2 size-40 rounded-full" aria-hidden="true" />
 
-    <div class="scroll-hero-exit relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr]">
+    <!-- Compact: short intro beside a round photo -->
+    <div v-if="style === 'compact'" class="relative mx-auto w-full max-w-3xl px-4 sm:px-6">
+      <div class="flex items-center justify-between gap-6">
+        <div class="min-w-0">
+          <h1 class="text-4xl font-extrabold tracking-tight text-text sm:text-6xl">
+            <span class="block overflow-hidden pb-[0.08em]">
+              <span class="h-line block" style="animation-delay: 150ms">Hi, I'm <span class="hero-name">{{ firstName }}</span></span>
+            </span>
+          </h1>
+          <p class="h-rise mt-3 max-w-xl text-base text-muted sm:text-xl" style="animation-delay: 300ms">{{ section.content.description || profile.title }}</p>
+        </div>
+        <div class="h-pop shrink-0" style="animation-delay: 250ms">
+          <img v-if="profile.avatar" :src="profile.avatar.url" :alt="profile.fullName" width="128" height="128" fetchpriority="high" decoding="async" class="size-24 rounded-full border border-border object-cover sm:size-32" />
+          <span v-else class="grid size-24 place-items-center rounded-full border border-border bg-surface text-4xl font-extrabold text-primary sm:size-32">{{ profile.fullName.slice(0, 1) }}</span>
+        </div>
+      </div>
+      <p class="h-wipe mt-6 min-h-[1.6em] font-mono text-primary" style="animation-delay: 450ms"><span class="text-muted">&gt;_</span> <PortalTypingText :words="words" :enabled="typing" /></p>
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <PortalHeroButtons :content="section.content" size="sm" :delay="600" />
+        <span v-if="profile.availableForHire" class="h-pop ml-1 inline-flex items-center gap-1.5 text-sm text-success" style="animation-delay: 850ms">
+          <span class="size-2 animate-pulse rounded-full bg-success" /> Open for work
+        </span>
+      </div>
+    </div>
+
+    <!-- Editorial: typographic hero -->
+    <div v-else-if="style === 'editorial'" class="scroll-hero-exit relative mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
+      <div class="h-rise flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-[0.25em] text-muted uppercase" style="animation-delay: 100ms">
+        <span class="flex items-center gap-3 text-primary"><span class="h-px w-10 bg-primary" aria-hidden="true" />{{ section.content.greeting }}</span>
+        <span v-if="profile.location">{{ profile.location }}</span>
+      </div>
+      <h1 class="mt-8 text-[clamp(3.5rem,12vw,10.5rem)] leading-[0.88] font-extrabold tracking-tighter text-text">
+        <span v-for="(line, i) in nameLines" :key="i" class="flex items-end gap-[0.15em] overflow-hidden pb-[0.06em]" :class="i === 1 && 'sm:justify-end'">
+          <span class="h-line block" :style="{ animationDelay: `${150 + i * 140}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>
+          <!-- a small pill-shaped photo sits inline after the first line -->
+          <span v-if="i === 0 && profile.avatar" class="h-pop mb-[0.12em] hidden h-[0.62em] w-[1.1em] shrink-0 overflow-hidden rounded-full border border-primary/50 sm:block" style="animation-delay: 500ms">
+            <img :src="profile.avatar.url" :alt="profile.fullName" fetchpriority="high" decoding="async" class="size-full object-cover" />
+          </span>
+        </span>
+      </h1>
+      <div class="mt-10 grid gap-8 border-t border-border pt-8 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <p class="h-wipe min-h-[1.6em] font-mono text-lg text-primary" style="animation-delay: 450ms"><span class="text-muted">&gt;_</span> <PortalTypingText :words="words" :enabled="typing" /></p>
+          <p class="h-rise mt-3 max-w-xl leading-relaxed text-muted" style="animation-delay: 600ms">{{ section.content.description || profile.bio }}</p>
+        </div>
+        <div class="flex flex-col gap-4 md:items-end">
+          <span v-if="profile.availableForHire" class="h-rise inline-flex items-center gap-2 font-mono text-xs tracking-wider text-success uppercase" style="animation-delay: 700ms">
+            <span class="size-2 animate-pulse rounded-full bg-success" /> Open for work
+          </span>
+          <div class="flex flex-wrap gap-3">
+            <PortalHeroButtons :content="section.content" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards: text beside a tilted glass photo tile -->
+    <div v-else class="scroll-hero-exit relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr]">
       <div class="parallax order-2 lg:order-1" style="--depth: -10">
         <span class="h-slide glass-solid inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted">
           <span class="size-2 animate-pulse rounded-full bg-primary" />
@@ -73,20 +138,7 @@ const nameLines = computed(() => {
         </p>
 
         <div class="mt-8 flex flex-wrap gap-3">
-          <span v-for="(b, i) in buttons" :key="b.href" v-magnetic="0.25" class="inline-flex">
-          <UiButton
-            class="h-pop"
-            :style="{ animationDelay: `${750 + i * 120}ms` }"
-            :to="isExternal(b.href) ? undefined : b.href"
-            :href="isExternal(b.href) ? b.href : undefined"
-            :variant="b.variant"
-            size="lg"
-            :icon="b.icon"
-            :icon-position="b.iconPosition"
-          >
-            {{ b.label }}
-          </UiButton>
-          </span>
+          <PortalHeroButtons :content="section.content" />
         </div>
       </div>
 
@@ -123,13 +175,14 @@ const nameLines = computed(() => {
       </div>
     </div>
 
-    <a href="#about" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted hover:text-text sm:block" aria-label="Scroll down">
+    <a v-if="style !== 'compact'" href="#about" class="hero-scroll-hint absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted hover:text-text sm:block" aria-label="Scroll down">
       <Icon name="lucide:mouse" class="animate-bounce-soft size-6" />
     </a>
   </section>
 </template>
 
-<style scoped>
+<!-- Not scoped: the h-* entrance classes are also used by PortalHeroButtons. -->
+<style>
 /* Last name line in the accent gradient (theme tokens only). */
 /* ── Hero entrance (plays on load, or when the intro screen is clicked) ── */
 .hero-hold :is(.h-line, .h-slide, .h-wipe, .h-rise, .h-pop, .h-flip, .h-badge, .hero-wave, .hero-name) {

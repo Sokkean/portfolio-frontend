@@ -33,7 +33,7 @@ let touchX = 0;
       <Icon name="lucide:quote" class="absolute top-6 right-8 size-16 text-primary/15" />
       <Transition mode="out-in" enter-active-class="transition duration-500" enter-from-class="opacity-0 translate-x-6" leave-active-class="transition duration-300" leave-to-class="opacity-0 -translate-x-6">
         <figure v-if="items?.[index]" :key="items[index]!.id" class="space-y-6">
-          <div class="flex gap-1 text-amber-400" :aria-label="`${items[index]!.rating} of 5 stars`">
+          <div class="flex gap-1 text-primary" :aria-label="`${items[index]!.rating} of 5 stars`">
             <Icon v-for="n in 5" :key="n" :name="n <= items[index]!.rating ? 'lucide:star' : 'lucide:star-off'" class="size-5" />
           </div>
           <blockquote class="text-lg leading-relaxed text-text sm:text-xl">“{{ items[index]!.content }}”</blockquote>

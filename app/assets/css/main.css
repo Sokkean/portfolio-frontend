@@ -3,7 +3,8 @@
 /* Class-based dark mode: <html class="dark"> (docs/features/theme.md) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Theme tokens: Midnight Blue preset. Components use only these, never hex colors. ── */
+/* ── Theme tokens: Midnight Blue preset. Components use only these, never hex colors.
+   Glass colors are mixed from them, so every preset tints its own glass. ── */
 :root {
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
@@ -15,12 +16,13 @@
   --color-on-primary: #ffffff;
   --color-danger: #dc2626;
   --color-success: #16a34a;
+  --color-warning: #b45309;
 
   --glass-bg: rgb(255 255 255 / 0.6);
   --glass-bg-strong: rgb(255 255 255 / 0.82);
-  --glass-border: rgb(15 23 42 / 0.08);
+  --glass-border: color-mix(in srgb, var(--color-text) 8%, transparent);
   --glass-highlight: rgb(255 255 255 / 0.9);
-  --glass-shadow: 0 8px 32px rgb(15 23 42 / 0.08);
+  --glass-shadow: 0 8px 32px color-mix(in srgb, var(--color-text) 8%, transparent);
   --blob-opacity: 0.35;
   --particle-alpha: 0.35;
   --line-alpha: 0.15;
@@ -37,9 +39,10 @@
   --color-on-primary: #ffffff;
   --color-danger: #f87171;
   --color-success: #4ade80;
+  --color-warning: #fbbf24;
 
   --glass-bg: rgb(255 255 255 / 0.06);
-  --glass-bg-strong: rgb(15 23 42 / 0.72);
+  --glass-bg-strong: color-mix(in srgb, var(--color-bg) 72%, transparent);
   --glass-border: rgb(255 255 255 / 0.12);
   --glass-highlight: rgb(255 255 255 / 0.25);
   --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
@@ -60,6 +63,7 @@
   --color-on-primary: var(--color-on-primary);
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
 }
 
 html {
@@ -125,6 +129,21 @@ body {
   .glass-strong {
     background: var(--glass-bg-strong);
   }
+}
+/* Sidebar layout (large screens): the sticky sidebar already shows who you are, so the hero is hidden. */
+@media (width >= 64rem) {
+  html.layout-sidebar #home {
+    display: none;
+  }
+}
+
+/* Whole-page animated background: no live blur over a moving layer (it would re-blur every frame),
+   glass keeps its look with the opaque glass color (glass-design.md, Performance). */
+html.bg-page .glass,
+html.bg-page .glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 html.no-glass .glass,
 html.no-glass .glass-strong,
@@ -310,19 +329,22 @@ html.no-anim *::after {
   }
 }
 
-/* Skill bars fill when their card is revealed; full width without JS. */
-.skill-bar {
-  width: var(--level);
-  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
-}
-html.anim-ready [data-reveal]:not(.revealed) .skill-bar {
-  width: 0;
-}
-
 .skeleton {
   background: linear-gradient(90deg, var(--glass-bg) 25%, var(--glass-border) 50%, var(--glass-bg) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
+}
+
+/* Dock layout (theme.layout = dock): one focused centered column, room at the bottom for the dock. */
+html.layout-dock main section:not(#home) {
+  max-width: 60rem;
+}
+/* the dock sits where the hero's scroll hint would be */
+html.layout-dock .hero-scroll-hint {
+  display: none !important;
+}
+html.layout-dock footer {
+  padding-bottom: 6rem;
 }
 
 /* Page transitions */

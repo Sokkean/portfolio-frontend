@@ -20,19 +20,30 @@ const theme = ref({
   defaultMode: 'dark' as 'dark' | 'light',
   allowToggle: true,
   background: 'particles' as HeroBackground,
+  backgroundScope: 'page' as 'hero' | 'page',
+  layout: 'classic' as 'classic' | 'sidebar' | 'dock' | 'topbar' | 'fullscreen',
   particles: { density: 'medium' as 'low' | 'medium' | 'high', linkDistance: 140, speed: 0.3, interactive: true, clickAddsDots: true, depthLayers: true },
 });
 const animations = ref({ enabled: true, typingEffect: true, scrollReveal: true, clickEffect: { type: 'ripple' as 'ripple' | 'connect' | 'none' } });
 const glass = ref({ enabled: true });
+
+/** Portal layouts (docs/features/portal/navigation-layout.md). */
+const layouts = [
+  { key: 'classic', name: 'Classic', description: 'Floating navbar, big hero, sections stacked', icon: 'lucide:layout-template' },
+  { key: 'sidebar', name: 'Sidebar', description: 'Sticky left column with your info and menu; content scrolls on the right (large screens)', icon: 'lucide:panel-left' },
+  { key: 'dock', name: 'Dock', description: 'Floating icon dock at the bottom (on phones too), content in one focused column', icon: 'lucide:panel-bottom' },
+  { key: 'topbar', name: 'Minimal', description: 'Full-width top bar with numbered links and a hairline, editorial look', icon: 'lucide:panel-top' },
+  { key: 'fullscreen', name: 'Fullscreen menu', description: 'Only your name and a Menu button; the menu opens full screen with giant links', icon: 'lucide:maximize' },
+] as const;
 
 /** Hero / intro background styles (docs/features/theme.md). */
 const backgrounds: { key: HeroBackground; name: string; description: string; icon: string }[] = [
   { key: 'particles', name: 'Particle network', description: 'Dots linked by lines, reacts to the mouse', icon: 'lucide:share-2' },
   { key: 'stars', name: 'Starfield', description: 'Drifting dots without lines', icon: 'lucide:sparkles' },
   { key: 'aurora', name: 'Aurora', description: 'Slow-moving color glows', icon: 'lucide:cloud-sun' },
-  { key: 'grid', name: 'Grid', description: 'Moving grid lines + mouse spotlight', icon: 'lucide:grid-3x3' },
-  { key: 'dots', name: 'Dot matrix', description: 'Moving dot pattern + mouse spotlight', icon: 'lucide:grip' },
-  { key: 'gradient', name: 'Soft gradient', description: 'Still color glows, calmest', icon: 'lucide:sunrise' },
+  { key: 'grid', name: 'Grid', description: 'Moving grid lines with light beams', icon: 'lucide:grid-3x3' },
+  { key: 'dots', name: 'Dot matrix', description: 'Moving dots with spreading pulse rings', icon: 'lucide:grip' },
+  { key: 'gradient', name: 'Soft gradient', description: 'Slowly breathing color glows, calmest', icon: 'lucide:sunrise' },
   { key: 'none', name: 'None', description: 'Plain background color', icon: 'lucide:square' },
 ];
 const usesParticles = computed(() => theme.value.background === 'particles' || theme.value.background === 'stars');
@@ -73,6 +84,15 @@ function contrastOnWhite(hex: string) {
   return 1.05 / (l + 0.05);
 }
 const current = computed(() => presets.value.find((p) => p.key === theme.value.preset));
+
+/** Preset + the mode visitors see first, picked together on the preset card. */
+const modes = ['dark', 'light'] as const;
+const isSelected = (key: string, mode: 'dark' | 'light') => theme.value.preset === key && theme.value.defaultMode === mode;
+function pickPreset(key: string, mode: 'dark' | 'light') {
+  if (theme.value.preset !== key) theme.value.primaryColor = null; // a new preset starts with its own accent
+  theme.value.preset = key;
+  theme.value.defaultMode = mode;
+}
 const customColor = computed({
   get: () => theme.value.primaryColor ?? current.value?.dark.primary ?? '#4f7cff',
   set: (v: string) => (theme.value.primaryColor = v),
@@ -99,31 +119,40 @@ const customColor = computed({
 
     <!-- Theme -->
     <template v-if="tab === 'theme'">
-      <AdminCard title="Preset" description="Each preset has a Dark and a Light version.">
+      <AdminCard title="Preset" description="Click the Dark or Light side of a preset to use it in that mode (the mode visitors see first).">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <button
+          <div
             v-for="p in presets"
             :key="p.key"
-            type="button"
-            class="overflow-hidden rounded-xl border-2 text-left transition"
+            class="overflow-hidden rounded-xl border-2 transition"
             :class="theme.preset === p.key ? 'border-primary' : 'border-border hover:border-muted'"
-            @click="(theme.preset = p.key), (theme.primaryColor = null), (theme.defaultMode = p.defaultMode)"
           >
-            <div class="flex h-20">
-              <div class="flex flex-1 flex-col justify-center gap-1.5 p-3" :style="{ background: p.dark.bg }">
-                <span class="h-2 w-3/4 rounded" :style="{ background: p.dark.text }" />
-                <span class="h-2 w-1/2 rounded" :style="{ background: p.dark.primary }" />
-              </div>
-              <div class="flex flex-1 flex-col justify-center gap-1.5 p-3" :style="{ background: p.light.bg }">
-                <span class="h-2 w-3/4 rounded" :style="{ background: p.light.text }" />
-                <span class="h-2 w-1/2 rounded" :style="{ background: p.light.primary }" />
-              </div>
+            <div class="flex h-24">
+              <button
+                v-for="m in modes"
+                :key="m"
+                type="button"
+                class="relative flex flex-1 flex-col justify-center gap-1.5 p-3 text-left outline-offset-[-3px] transition"
+                :class="isSelected(p.key, m) && 'ring-3 ring-inset ring-primary'"
+                :style="{ background: p[m].bg }"
+                :aria-pressed="isSelected(p.key, m)"
+                :aria-label="`${p.name}, ${m} mode`"
+                @click="pickPreset(p.key, m)"
+              >
+                <span class="flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase" :style="{ color: p[m].muted }">
+                  <Icon :name="m === 'dark' ? 'lucide:moon' : 'lucide:sun'" class="size-3" />
+                  {{ m }}
+                  <Icon v-if="isSelected(p.key, m)" name="lucide:check" class="ml-auto size-3.5" :style="{ color: p[m].primary }" />
+                </span>
+                <span class="h-2 w-3/4 rounded" :style="{ background: p[m].text }" />
+                <span class="h-2 w-1/2 rounded" :style="{ background: p[m].primary }" />
+              </button>
             </div>
             <div class="p-3">
               <p class="text-sm font-medium text-text">{{ p.name }}</p>
               <p class="text-xs text-muted">{{ p.description }}</p>
             </div>
-          </button>
+          </div>
         </div>
       </AdminCard>
       <AdminCard title="Colors & mode">
@@ -135,11 +164,37 @@ const customColor = computed({
               <UiBadge v-if="contrastOnWhite(customColor) < 3" color="warning">Low contrast with white button text</UiBadge>
             </div>
           </UiField>
-          <UiInput v-model="theme.defaultMode" label="Default mode" :options="[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]" />
           <UiSwitch v-model="theme.allowToggle" label="Visitors can switch Dark / Light" />
         </div>
       </AdminCard>
-      <AdminCard title="Hero background" description="Shown behind the hero and the intro screen.">
+      <AdminCard title="Layout" description="How the portal pages are arranged. On phones, Sidebar falls back to Classic; the other layouts keep their own navigation (Minimal and Fullscreen open a full-screen menu).">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button
+            v-for="l in layouts"
+            :key="l.key"
+            type="button"
+            class="flex items-start gap-3 rounded-xl border-2 p-3 text-left transition"
+            :class="theme.layout === l.key ? 'border-primary bg-primary/5' : 'border-border hover:border-muted'"
+            :aria-pressed="theme.layout === l.key"
+            @click="theme.layout = l.key"
+          >
+            <span class="grid size-10 shrink-0 place-items-center rounded-lg" :class="theme.layout === l.key ? 'bg-primary text-on-primary' : 'bg-text/5 text-muted'">
+              <Icon :name="l.icon" class="size-5" />
+            </span>
+            <span>
+              <span class="block text-sm font-medium text-text">{{ l.name }}</span>
+              <span class="block text-xs text-muted">{{ l.description }}</span>
+            </span>
+          </button>
+        </div>
+      </AdminCard>
+      <AdminCard title="Background" description="Animated background of the portal (also behind the intro screen).">
+        <UiInput
+          v-model="theme.backgroundScope"
+          label="Show on"
+          class="mb-4 max-w-xs"
+          :options="[{ value: 'page', label: 'Whole page' }, { value: 'hero', label: 'Hero only' }]"
+        />
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
             v-for="b in backgrounds"
