@@ -54,7 +54,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     // Browser → /api is the backend, proxied by Nuxt on the same domain (cookies stay first-party).
-    // Production: set NUXT_API_PROXY_TARGET at build time to the backend URL (e.g. https://portfolio-api.onrender.com).
+    // Production: set NUXT_API_PROXY_TARGET at build time to the backend URL (https://api.portfolio.sokkean.site).
     '/api/**': { proxy: `${apiTarget}/api/**` },
     '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
     // Edge cache in production, cleared by the backend on publish (server/routes/_revalidate.post.ts).

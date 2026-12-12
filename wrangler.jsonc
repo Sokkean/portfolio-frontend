@@ -1,5 +1,5 @@
 // Frontend (Nuxt SSR portal + admin) on Cloudflare Workers Free (docs/architecture/deployment.md).
-// Build: NUXT_API_PROXY_TARGET=<Render backend URL> pnpm build   → .output/
+// Build: NUXT_API_PROXY_TARGET=https://api.portfolio.sokkean.site pnpm build   → .output/
 // Deploy: pnpm cf:deploy (= wrangler deploy). Cloudflare Workers Builds: root directory `/` (empty),
 // build command `pnpm build`, deploy command `npx wrangler deploy`, build variable NUXT_API_PROXY_TARGET.
 // The backend lives in its own repo (Sokkean/portfolio-backend, on Render).
@@ -27,8 +27,8 @@
   // Runtime config (plain values). Secrets: `pnpm wrangler secret put NUXT_REVALIDATE_SECRET`.
   "vars": {
     "NUXT_PUBLIC_SITE_URL": "https://portfolio-v2.<your-subdomain>.workers.dev",
-    // Server-side (SSR) API calls go straight to the backend on Render.
-    "NUXT_API_BASE": "https://portfolio-api.onrender.com/api"
+    // Server-side (SSR) API calls go straight to the backend.
+    "NUXT_API_BASE": "https://api.portfolio.sokkean.site/api"
     // "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "",
     // "NUXT_PUBLIC_UMAMI_ID": "",
     // "NUXT_PUBLIC_UMAMI_HOST": ""
