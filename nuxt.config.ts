@@ -17,6 +17,20 @@ export default defineNuxtConfig({
 
   vite: { plugins: [tailwindcss()] },
 
+  hooks: {
+    // Nuxt (≤4.7.1) still sets the deprecated `css.devSourcemap`, which makes Vite 8 warn on every
+    // start. Move the value to its replacement, `dev.sourcemap.css`. Remove once Nuxt stops setting it.
+    'vite:extendConfig'(config) {
+      const devSourcemap = config.css?.devSourcemap;
+      if (devSourcemap === undefined) return;
+      delete config.css!.devSourcemap;
+      const current = config.dev?.sourcemap;
+      const sourcemap = typeof current === 'boolean' ? { js: current } : current;
+      // `config.dev` is typed read-only in the hook, so replace it via Object.assign.
+      Object.assign(config, { dev: { ...config.dev, sourcemap: { ...sourcemap, css: devSourcemap } } });
+    },
+  },
+
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
