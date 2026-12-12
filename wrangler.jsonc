@@ -23,7 +23,7 @@
 
   // Runtime config (plain values). Secrets: `pnpm wrangler secret put NUXT_REVALIDATE_SECRET`.
   "vars": {
-    "NUXT_PUBLIC_SITE_URL": "https://portfolio-frontend.<your-subdomain>.workers.dev",
+    "NUXT_PUBLIC_SITE_URL": "https://sokkean.site",
     // Server-side (SSR) API calls go straight to the backend.
     "NUXT_API_BASE": "https://api.portfolio.sokkean.site/api"
     // "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "",
