@@ -9,6 +9,8 @@ function safeEqual(a: string, b: string): boolean {
 /**
  * Called by the backend after the admin publishes (RevalidateService):
  * drops cached SSR pages so visitors get the new content immediately.
+ * There is currently no SSR page cache (no swr route rules), so this clears nothing; it stays so
+ * the backend's call keeps succeeding and a cache can be added back later.
  */
 export default defineEventHandler(async (event) => {
   const expected = useRuntimeConfig(event).revalidateSecret;

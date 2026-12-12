@@ -58,12 +58,8 @@ export default defineNuxtConfig({
     // Browser → /api/** is proxied to the backend by server/routes/api/[...path].ts (same domain,
     // cookies stay first-party), which also passes on the visitor's IP for the backend's rate limits.
     '/admin/**': { ssr: false, headers: { 'x-robots-tag': 'noindex, nofollow' } },
-    // Edge cache in production, cleared by the backend on publish (server/routes/_revalidate.post.ts).
-    ...(isProd && {
-      '/': { swr: 3600 },
-      '/projects/**': { swr: 3600 },
-      '/contact': { swr: 3600 },
-    }),
+    // No SSR page cache: pages render on every request. (A swr cache needs shared storage such as
+    // Workers KV; per-isolate memory would serve stale pages that /_revalidate can't reliably clear.)
   },
 
   icon: {
@@ -79,12 +75,10 @@ export default defineNuxtConfig({
   },
 
   // Production runs on Cloudflare Workers Free (frontend/wrangler.jsonc, docs/architecture/deployment.md).
-  // SSR page cache (swr route rules) lives in the KV namespace bound as CACHE.
   ...(isProd && {
     nitro: {
       preset: 'cloudflare_module',
       cloudflare: { deployConfig: false, nodeCompat: true },
-      storage: { cache: { driver: 'cloudflare-kv-binding', binding: 'CACHE' } },
     },
   }),
 

@@ -21,9 +21,6 @@
   "workers_dev": true,
   // "routes": [{ "pattern": "yourdomain.com", "custom_domain": true }],
 
-  // SSR page cache (nuxt.config.ts → nitro.storage.cache). No id: `wrangler deploy` creates the namespace.
-  "kv_namespaces": [{ "binding": "CACHE" }],
-
   // Runtime config (plain values). Secrets: `pnpm wrangler secret put NUXT_REVALIDATE_SECRET`.
   "vars": {
     "NUXT_PUBLIC_SITE_URL": "https://portfolio-frontend.<your-subdomain>.workers.dev",
