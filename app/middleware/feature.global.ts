@@ -4,7 +4,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!feature) return;
   const active = useState<string[] | null>('active-features', () => null);
   if (!active.value) {
-    const res = await $fetch<{ data: string[] }>('/public/features', { baseURL: usePublicBase() }).catch(() => null);
+    const res = await usePublicFetch()<{ data: string[] }>('/public/features', { baseURL: usePublicBase() }).catch(() => null);
     active.value = res?.data ?? [];
   }
   if (!active.value.includes(feature)) {

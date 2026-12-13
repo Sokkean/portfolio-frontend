@@ -1,21 +1,19 @@
 import type { Portal, Seo } from '~/types/api';
 
-/** Base URL for public API calls: direct to the API on the server, `/api` in the browser. */
+/**
+ * Base URL for public reads: the Worker's cached proxy (server/routes/_edge/[...path].get.ts),
+ * both during SSR (called in-process) and in the browser.
+ */
 export function usePublicBase(): string {
-  const config = useRuntimeConfig();
-  return import.meta.server ? config.apiBase : config.public.apiBase;
+  return '/_edge';
 }
 
 /**
- * On the server: the visitor's IP and the shared proxy secret for the backend's rate limits
- * (same headers as server/utils/backend-headers.ts). In the browser, the /api proxy adds them.
+ * Fetch for public reads. On the server it is the request's own fetch: it calls the Nitro route
+ * in-process and passes on the visitor's headers (IP for the backend's rate limits).
  */
-function useBackendHeaders(): Record<string, string> {
-  if (!import.meta.server) return {};
-  const secret = useRuntimeConfig().apiProxySecret;
-  const headers = useRequestHeaders(['cf-connecting-ip', 'x-forwarded-for']);
-  const ip = headers['cf-connecting-ip'] ?? headers['x-forwarded-for']?.split(',')[0]?.trim();
-  return secret && ip ? { 'x-client-ip': ip, 'x-proxy-secret': secret } : {};
+export function usePublicFetch(): typeof $fetch {
+  return import.meta.server ? useRequestFetch() : $fetch;
 }
 
 /**
@@ -24,10 +22,10 @@ function useBackendHeaders(): Record<string, string> {
  */
 export function usePublicData<T>(key: string, path: string | (() => string), options: { query?: Record<string, unknown> } = {}) {
   const base = usePublicBase();
-  const headers = useBackendHeaders();
+  const fetcher = usePublicFetch();
   return useAsyncData<T>(key, async () => {
     const url = typeof path === 'function' ? path() : path;
-    const res = await $fetch<{ data: T }>(url, { baseURL: base, headers, query: { locale: 'en', ...options.query } });
+    const res = await fetcher<{ data: T }>(url, { baseURL: base, query: { locale: 'en', ...options.query } });
     return res.data;
   });
 }
