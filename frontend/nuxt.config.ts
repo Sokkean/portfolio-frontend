@@ -48,6 +48,8 @@ export default defineNuxtConfig({
       '/': { swr: 3600 },
       '/projects/**': { swr: 3600 },
       '/contact': { swr: 3600 },
+      '/sitemap.xml': { swr: 3600 },
+      '/robots.txt': { swr: 3600 },
     }),
   },
 

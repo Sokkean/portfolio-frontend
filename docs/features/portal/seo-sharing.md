@@ -40,6 +40,7 @@ Admin publishes a project → sitemap includes it on next request (cached 1 hour
 
 ## Frontend
 
-- Modules: `@nuxtjs/sitemap`, `@nuxtjs/robots`, `nuxt-schema-org`, `nuxt-og-image` (or the combined `@nuxtjs/seo`)
+- Server routes: `server/routes/sitemap.xml.ts`, `server/routes/robots.txt.ts` (Workers-safe Nitro routes, cached 1 hour via `routeRules` `swr` and cleared on publish; avoids heavy `@nuxtjs/seo` bundle size on Workers Free)
+- Optional Phase 2+ modules: `nuxt-schema-org`, `nuxt-og-image`
 - Components: `PortalShareButtons`
 - Composables: `usePageSeo.ts` (merges item, page and default SEO)
