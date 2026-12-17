@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HeroBackground, ThemeTokens, Translatable } from '~/types/api';
+import type { HeroBackground, LogoColor, Media, ThemeTokens, Translatable } from '~/types/api';
 
 /** Site settings + theme + effects (docs/features/settings.md, theme.md). */
 definePageMeta({ layout: 'admin' });
@@ -12,7 +12,15 @@ const tab = ref<'theme' | 'effects' | 'general'>('theme');
 const presets = ref<Preset[]>([]);
 const saving = ref('');
 
-const general = ref({ siteName: '' });
+const general = ref({ siteName: '', logoId: null as number | null, logoColor: 'text' as LogoColor });
+/** Logo color choices (PortalBrand). */
+const logoColors: { key: LogoColor; name: string; description: string }[] = [
+  { key: 'text', name: 'Text color', description: 'Dark in light mode, light in dark mode' },
+  { key: 'primary', name: 'Accent color', description: "The theme's primary color" },
+  { key: 'original', name: 'Original', description: "The file's own colors" },
+];
+/** The current logo file, for the upload field's preview (the API sends it as `general.logo`). */
+const logoPreview = ref<Media | null>(null);
 const seo = ref({ defaultTitle: { en: '' } as Translatable, titleTemplate: '%s · ', defaultDescription: { en: '' } as Translatable });
 const theme = ref({
   preset: 'midnight-blue',
@@ -51,7 +59,11 @@ onMounted(async () => {
   try {
     const [all, p] = await Promise.all([api.get<Record<string, Record<string, never>>>('/admin/settings'), api.get<Preset[]>('/admin/theme-presets')]);
     presets.value = p;
-    if (all.general) general.value = { ...general.value, ...all.general };
+    if (all.general) {
+      const { logo, ...rest } = all.general as { logo?: Media | null } & Partial<typeof general.value>;
+      general.value = { ...general.value, ...rest };
+      logoPreview.value = logo ?? null;
+    }
     if (all.seo) seo.value = { ...seo.value, ...all.seo };
     if (all.theme) theme.value = { ...theme.value, ...all.theme, particles: { ...theme.value.particles, ...(all.theme.particles ?? {}) } };
     if (all.animations) animations.value = { ...animations.value, ...all.animations };
@@ -255,7 +267,31 @@ const customColor = computed({
     <template v-if="tab === 'general'">
       <AdminCard title="Site">
         <div class="space-y-4">
-          <UiInput v-model="general.siteName" label="Site name" hint="Shown in the navbar" />
+          <UiInput v-model="general.siteName" label="Site name" hint="Shown in the navbar when there is no logo; also the logo's alt text" />
+          <AdminMediaInput
+            v-model="general.logoId"
+            :preview="logoPreview"
+            label="Logo (optional)"
+            accept="image/png,image/webp,image/jpeg"
+            remove-background
+            hint="Replaces the site name in the navbar. A transparent PNG or WebP, at least 64px tall, works best."
+          />
+          <UiField v-if="general.logoId" label="Logo color" hint="Text or accent color repaints a one-color logo so it stays clear in both dark and light mode.">
+            <div class="grid gap-3 sm:grid-cols-3">
+              <button
+                v-for="c in logoColors"
+                :key="c.key"
+                type="button"
+                class="rounded-xl border-2 p-3 text-left transition"
+                :class="general.logoColor === c.key ? 'border-primary bg-primary/5' : 'border-border hover:border-muted'"
+                :aria-pressed="general.logoColor === c.key"
+                @click="general.logoColor = c.key"
+              >
+                <span class="block text-sm font-medium text-text">{{ c.name }}</span>
+                <span class="block text-xs text-muted">{{ c.description }}</span>
+              </button>
+            </div>
+          </UiField>
           <UiButton icon="lucide:save" :loading="saving === 'general'" @click="save('general', general)">Save</UiButton>
         </div>
       </AdminCard>

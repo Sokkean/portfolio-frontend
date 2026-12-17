@@ -14,7 +14,7 @@ const menuOpen = ref(false);
 <template>
   <header class="fixed inset-x-0 top-0 z-40 border-b border-border bg-bg">
     <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6" aria-label="Main">
-      <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text">{{ siteBrand(portal) }}</NuxtLink>
+      <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text"><PortalBrand :portal="portal" /></NuxtLink>
 
       <ul class="hidden items-center gap-8 md:flex">
         <li v-for="item in portal.navbar" :key="item.id">

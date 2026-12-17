@@ -59,7 +59,7 @@ useHead({ noscript: [{ innerHTML: '<style>.portal-intro{display:none!important}<
     >
       <span class="glow absolute -inset-40 opacity-70 transition-opacity duration-700 group-hover:opacity-100" style="--glow-strength: 30%" aria-hidden="true" />
       <span
-        style="will-change: transform, opacity" class="intro-name relative text-6xl leading-[0.9] font-extrabold tracking-tighter text-text transition duration-700 sm:text-8xl lg:text-9xl"
+        style="will-change: transform, opacity" class="intro-name relative text-6xl leading-[0.9] font-extrabold tracking-tighter text-text uppercase transition duration-700 sm:text-8xl lg:text-9xl"
         :class="leaving ? 'scale-150 opacity-0' : 'group-hover:scale-[1.03] group-focus-visible:scale-[1.03]'"
       >
         <span v-for="(line, i) in nameLines" :key="i" class="enter block" :style="{ animationDelay: `${150 + i * 150}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>

@@ -23,7 +23,7 @@ onBeforeUnmount(() => (document.body.style.overflow = ''));
     <Transition enter-active-class="transition duration-500 ease-out" enter-from-class="opacity-0" leave-active-class="transition duration-300" leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="mx-auto flex h-20 w-full max-w-6xl shrink-0 items-center justify-between px-4 sm:px-6">
-          <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text">{{ siteBrand(portal) }}</NuxtLink>
+          <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text"><PortalBrand :portal="portal" /></NuxtLink>
           <div class="flex items-center gap-2">
             <UiThemeToggle v-if="allowToggle" />
             <button type="button" class="glass-solid inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-text hover:text-primary" @click="open = false">

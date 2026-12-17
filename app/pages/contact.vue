@@ -6,7 +6,6 @@ await usePageSeo('contact');
 
 <template>
   <div class="relative pt-16">
-    <PortalBackgroundBlobs fixed />
     <SectionContact v-if="section && portal" :section="section" :portal="portal" />
   </div>
 </template>

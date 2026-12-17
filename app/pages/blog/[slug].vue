@@ -20,7 +20,6 @@ await usePageSeo('blog', {
 
 <template>
   <article v-if="post && !('redirectTo' in post)" class="relative mx-auto max-w-3xl px-4 pt-36 pb-12 sm:px-6">
-    <PortalBackgroundBlobs fixed />
     <NuxtLink to="/blog" class="enter mb-8 inline-flex items-center gap-2 text-sm text-muted hover:text-primary">
       <Icon name="lucide:arrow-left" class="size-4" /> All articles
     </NuxtLink>

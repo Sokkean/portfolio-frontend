@@ -10,7 +10,7 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/icon', '@pinia/nuxt', '@vueuse/nuxt'],
 
-  css: ['@fontsource-variable/inter', '~/assets/css/main.css'],
+  css: ['@fontsource-variable/space-grotesk', '~/assets/css/main.css'],
 
   // components/sections/SectionHero.vue → <SectionHero> (not <SectionsSectionHero>)
   components: [{ path: '~/components/sections', pathPrefix: false }, '~/components'],

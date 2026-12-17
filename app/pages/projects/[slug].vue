@@ -25,7 +25,6 @@ await usePageSeo('projects', {
 
 <template>
   <article v-if="p && !('redirectTo' in p)" class="relative mx-auto max-w-4xl px-4 pt-36 pb-12 sm:px-6">
-    <PortalBackgroundBlobs fixed />
     <NuxtLink to="/projects" class="enter mb-8 inline-flex items-center gap-2 text-sm text-muted hover:text-primary">
       <Icon name="lucide:arrow-left" class="size-4" /> All projects
     </NuxtLink>

@@ -26,7 +26,6 @@ watch(y, (now) => {
   hidden.value = delta > 0 && now > 120 && !menuOpen.value;
   lastY = now;
 });
-const brand = computed(() => siteBrand(props.portal));
 const allowToggle = computed(() => props.portal.settings.theme?.allowToggle !== false);
 
 /** Highlights the page / the section in view on the home page (shared with the sidebar layout). */
@@ -48,7 +47,7 @@ onKeyStroke('Escape', () => (menuOpen.value = false));
       :class="overHero ? 'glass-solid' : 'glass shadow-xl'"
       aria-label="Main"
     >
-      <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text">{{ brand }}</NuxtLink>
+      <NuxtLink to="/" class="text-lg font-bold tracking-tight text-text"><PortalBrand :portal="portal" /></NuxtLink>
 
       <ul class="hidden items-center gap-1 md:flex">
         <li v-for="item in portal.navbar" :key="item.id">

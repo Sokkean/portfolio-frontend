@@ -4,11 +4,8 @@ await usePageSeo('home');
 </script>
 
 <template>
+  <!-- The background (same as the hero) is drawn once for every page by the default layout. -->
   <div v-if="portal" class="relative">
     <SectionRenderer :portal="portal" />
-    <!-- Color blobs for the glass sections start below the hero (hero keeps the clean particle look) -->
-    <div class="pointer-events-none absolute inset-x-0 top-[100svh] bottom-0 -z-10">
-      <PortalBackgroundBlobs />
-    </div>
   </div>
 </template>

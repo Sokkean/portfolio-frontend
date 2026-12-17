@@ -23,7 +23,6 @@
   --glass-border: color-mix(in srgb, var(--color-text) 8%, transparent);
   --glass-highlight: rgb(255 255 255 / 0.9);
   --glass-shadow: 0 8px 32px color-mix(in srgb, var(--color-text) 8%, transparent);
-  --blob-opacity: 0.35;
   --particle-alpha: 0.35;
   --line-alpha: 0.15;
 }
@@ -46,13 +45,12 @@
   --glass-border: rgb(255 255 255 / 0.12);
   --glass-highlight: rgb(255 255 255 / 0.25);
   --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
-  --blob-opacity: 0.22;
   --particle-alpha: 0.6;
   --line-alpha: 0.25;
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
   --color-border: var(--color-border);
@@ -161,11 +159,6 @@ html.no-glass .glass-solid {
   from { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
   to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
 }
-@keyframes blob {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(40px, -30px) scale(1.08); }
-  66% { transform: translate(-30px, 20px) scale(0.95); }
-}
 @keyframes shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
@@ -232,10 +225,6 @@ html.anim-ready [data-reveal] .reveal-word {
 @keyframes scroll-hero-exit {
   to { opacity: 0; transform: translate3d(0, 22%, 0) scale(0.94); }
 }
-/* translate + opacity only: the particle canvas measures itself with getBoundingClientRect (no scale) */
-@keyframes scroll-bg-exit {
-  to { opacity: 0; transform: translate3d(0, 45%, 0); }
-}
 @keyframes scroll-img-parallax {
   from { transform: translate3d(0, -7%, 0) scale(1.16); }
   to { transform: translate3d(0, 7%, 0) scale(1.16); }
@@ -251,13 +240,6 @@ html.anim-ready [data-reveal] .reveal-word {
       animation: scroll-hero-exit linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 90%;
-    }
-    /* hero background moves slower than the page (parallax) and fades out as the hero leaves */
-    .scroll-bg-exit {
-      animation: scroll-bg-exit linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-      will-change: transform, opacity;
     }
     /* image moves inside its frame */
     .scroll-parallax {
@@ -284,7 +266,7 @@ html.no-anim *::after {
 }
 
 /*
- * Soft glow (blobs, halos behind the photo / intro name): a radial gradient instead of
+ * Soft glow (background glows, halos behind the photo / intro name): a radial gradient instead of
  * `filter: blur()`. Looks the same, but costs almost nothing to draw and animate, where a
  * large blur forces the GPU to re-filter the layer every frame.
  *   class="glow" style="--glow: var(--color-primary); --glow-strength: 35%"
@@ -336,6 +318,48 @@ html.no-anim *::after {
   background: linear-gradient(90deg, var(--glass-bg) 25%, var(--glass-border) 50%, var(--glass-bg) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
+}
+
+/*
+ * Page rulers (default layout): a fixed hairline with tick marks down each side of the viewport.
+ * Small tick every 8px, medium every 40px, long every 80px (pure gradients). On scroll the layout
+ * sets --ruler-shift (ticks slide, looping every 80px) and --ruler-progress (0 … 1, marker position);
+ * both move with transform only.
+ */
+.page-ruler {
+  width: 18px;
+  overflow: hidden;
+  border-left: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+.page-ruler-right {
+  transform: scaleX(-1);
+}
+.page-ruler-ticks {
+  --tick: color-mix(in srgb, var(--color-text) 22%, transparent);
+  --tick-strong: color-mix(in srgb, var(--color-primary) 70%, transparent);
+  position: absolute;
+  inset: -80px 0;
+  background-image:
+    linear-gradient(to bottom, var(--tick-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tick) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tick) 1px, transparent 1px);
+  background-size: 16px 80px, 10px 40px, 5px 8px;
+  background-repeat: repeat-y;
+  background-position: left top;
+  transform: translate3d(0, var(--ruler-shift, 0px), 0);
+  will-change: transform;
+}
+/* scroll position: a bright bar that travels from the top of the ruler to the bottom */
+.page-ruler-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 2px)), 0);
+  will-change: transform;
 }
 
 /* Dock layout (theme.layout = dock): one focused centered column, room at the bottom for the dock. */

@@ -2,16 +2,14 @@
 import type { HeroBackground, ThemeSettings } from '~/types/api';
 
 /**
- * Hero / intro background in the style the admin picked (Settings → Theme → Hero background,
+ * Site / intro background (fixed behind every page by the default layout) in the style the admin picked (Settings → Theme → Hero background,
  * docs/features/theme.md). Canvas styles reuse PortalParticleNetwork; the CSS styles animate
- * only transform (no blur, no mask) and pause with the hero. Grid / dots get a soft spotlight
- * that follows the mouse through the hero's --mx / --my (usePointerParallax).
+ * only transform (no blur, no mask) and pause while the intro screen covers them.
  */
 const props = defineProps<{
   theme?: ThemeSettings;
   animate?: boolean;
   paused?: boolean;
-  fadeBottom?: boolean;
 }>();
 
 const style = computed<HeroBackground>(() => props.theme?.background ?? 'particles');
@@ -51,7 +49,6 @@ const beams = {
     :settings="theme?.particles"
     :animate="animate"
     :paused="paused"
-    :fade-bottom="fadeBottom"
     :links="style === 'particles'"
   />
 
@@ -78,9 +75,8 @@ const beams = {
       </div>
     </template>
 
-    <!-- Grid lines / dot matrix: a slowly moving pattern, edges faded, mouse spotlight -->
+    <!-- Grid lines / dot matrix: a slowly moving pattern, edges faded -->
     <template v-else>
-      <div class="glow spotlight absolute top-1/2 left-1/2 size-[44rem]" style="--glow-strength: 26%" />
       <div class="pattern absolute -inset-16" :class="style === 'grid' ? 'pattern-grid' : 'pattern-dots'">
         <!-- Grid: light beams running along the lines (inside the pattern, so they move with it) -->
         <template v-if="style === 'grid'">
@@ -99,8 +95,6 @@ const beams = {
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,var(--color-bg)_78%)]" />
     </template>
   </div>
-
-  <div v-if="fadeBottom && style !== 'particles' && style !== 'stars'" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
 </template>
 
 <style scoped>
@@ -135,11 +129,6 @@ const beams = {
 @keyframes pattern-pan {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(var(--cell), var(--cell), 0); }
-}
-
-.spotlight {
-  transform: translate3d(calc(-50% + var(--mx, 0) * 28vw), calc(-50% + var(--my, 0) * 26vh), 0);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Beams: a short bright segment (20% of the track) sliding along one grid line, transform only. */

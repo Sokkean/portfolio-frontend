@@ -52,10 +52,7 @@ const nameLines = computed(() => {
     class="relative flex items-center overflow-hidden"
     :class="[style === 'compact' ? 'pt-32 pb-8 sm:pt-40' : 'min-h-svh pt-28 pb-16', introCovering && 'hero-hold']"
   >
-    <!-- The animated background lives in the hero only; it drifts and fades out as the page scrolls (scroll-bg-exit). -->
-    <div class="absolute inset-0" :class="animations && 'scroll-bg-exit'">
-      <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="introCovering" fade-bottom />
-    </div>
+    <!-- The animated background is drawn by the default layout, fixed behind every section and page. -->
 
     <!-- Light wave from the center (replays with the entrance) -->
     <div class="hero-wave pointer-events-none absolute top-1/2 left-1/2 size-40 rounded-full" aria-hidden="true" />
@@ -66,7 +63,7 @@ const nameLines = computed(() => {
         <div class="min-w-0">
           <h1 class="text-4xl font-extrabold tracking-tight text-text sm:text-6xl">
             <span class="block overflow-hidden pb-[0.08em]">
-              <span class="h-line block" style="animation-delay: 150ms">Hi, I'm <span class="hero-name">{{ firstName }}</span></span>
+              <span class="h-line block" style="animation-delay: 150ms">Hi, I'm <span class="hero-name uppercase">{{ firstName }}</span></span>
             </span>
           </h1>
           <p class="h-rise mt-3 max-w-xl text-base text-muted sm:text-xl" style="animation-delay: 300ms">{{ section.content.description || profile.title }}</p>
@@ -91,7 +88,7 @@ const nameLines = computed(() => {
         <span class="flex items-center gap-3 text-primary"><span class="h-px w-10 bg-primary" aria-hidden="true" />{{ section.content.greeting }}</span>
         <span v-if="profile.location">{{ profile.location }}</span>
       </div>
-      <h1 class="mt-8 text-[clamp(3.5rem,12vw,10.5rem)] leading-[0.88] font-extrabold tracking-tighter text-text">
+      <h1 class="mt-8 text-[clamp(3.5rem,12vw,10.5rem)] leading-[0.88] font-extrabold tracking-tighter text-text uppercase">
         <span v-for="(line, i) in nameLines" :key="i" class="flex items-end gap-[0.15em] overflow-hidden pb-[0.06em]" :class="i === 1 && 'sm:justify-end'">
           <span class="h-line block" :style="{ animationDelay: `${150 + i * 140}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>
           <!-- a small pill-shaped photo sits inline after the first line -->
@@ -124,7 +121,7 @@ const nameLines = computed(() => {
           {{ section.content.greeting }}
         </span>
 
-        <h1 class="mt-6 text-6xl leading-[0.95] font-extrabold tracking-tighter text-text sm:text-7xl lg:text-8xl">
+        <h1 class="mt-6 text-6xl leading-[0.95] font-extrabold tracking-tighter text-text uppercase sm:text-7xl lg:text-8xl">
           <!-- each line slides up from behind a mask and comes into focus -->
           <span v-for="(line, i) in nameLines" :key="i" class="block overflow-hidden pb-[0.08em]">
             <span class="h-line block" :style="{ animationDelay: `${150 + i * 140}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>

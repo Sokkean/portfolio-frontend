@@ -10,8 +10,6 @@ const props = withDefaults(defineProps<{
   animate?: boolean;
   /** Stop animating (e.g. while the intro screen covers the hero), resume when false. */
   paused?: boolean;
-  /** Fade the bottom edge into the page background (hero). */
-  fadeBottom?: boolean;
   /** Draw the connecting lines (false = a drifting starfield). */
   links?: boolean;
 }>(), { links: true });
@@ -92,6 +90,4 @@ onBeforeUnmount(() => network?.destroy());
 <template>
   <!-- Rendered on the server as an empty canvas, drawn only on the client (onMounted). -->
   <canvas ref="canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full" />
-  <!-- A plain gradient over the bottom edge: much cheaper than a CSS mask on an animated canvas. -->
-  <div v-if="fadeBottom" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
 </template>

@@ -87,10 +87,13 @@ export interface ThemeSettings {
   };
 }
 
+/** Navbar logo color (Settings → Site & SEO): the file's own colors, or filled with a theme color. */
+export type LogoColor = 'original' | 'text' | 'primary';
+
 export interface Portal {
   activeFeatures: string[];
   settings: {
-    general?: { siteName?: string };
+    general?: { siteName?: string; logoId?: number | null; logo?: Media | null; logoColor?: LogoColor };
     seo?: { defaultTitle?: string; titleTemplate?: string; defaultDescription?: string };
     theme?: ThemeSettings;
     animations?: { enabled?: boolean; typingEffect?: boolean; scrollReveal?: boolean; clickEffect?: { type?: string } };

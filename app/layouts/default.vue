@@ -56,10 +56,54 @@ const showIntro = computed(() => route.path === '/' && isOn('portal_intro') && !
 const finishIntro = () => (introDone.value = true);
 // Arriving on another page first (e.g. a shared /projects link) counts as "entered".
 if (route.path !== '/') introDone.value = true;
+
+/**
+ * Site background: the hero's background style, fixed behind every section and page.
+ * Paused while the intro screen covers it (the intro draws its own; one canvas at a time);
+ * the intro bumps `hero-replay` as it leaves, which resumes it together with the hero entrance.
+ */
+const heroReplay = useState<number>('hero-replay', () => 0);
+const backgroundPaused = computed(() => showIntro.value && heroReplay.value === 0);
+
+/**
+ * Rulers react to scrolling: the ticks slide at half the page speed (looping every 80px, one
+ * long-tick period) and a marker travels down the ruler with the scroll progress.
+ * One passive, rAF-throttled listener; off when animations are disabled or motion is reduced.
+ */
+const rulers = shallowRef<HTMLElement | null>(null);
+onMounted(() => {
+  if (!animations.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let frame = 0;
+  const apply = () => {
+    frame = 0;
+    const el = rulers.value;
+    if (!el) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    el.style.setProperty('--ruler-shift', `${(-(window.scrollY * 0.5) % 80).toFixed(1)}px`);
+    el.style.setProperty('--ruler-progress', max > 0 ? Math.min(window.scrollY / max, 1).toFixed(4) : '0');
+  };
+  useEventListener(window, 'scroll', () => (frame ||= requestAnimationFrame(apply)), { passive: true });
+  apply();
+  onBeforeUnmount(() => cancelAnimationFrame(frame));
+});
 </script>
 
 <template>
-  <div v-if="portal" class="relative min-h-screen overflow-x-clip" :class="sidebar && 'lg:grid lg:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]'">
+  <div v-if="portal" class="relative isolate min-h-screen overflow-x-clip" :class="sidebar && 'lg:grid lg:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]'">
+    <!-- One background for the whole site (the hero's style), fixed behind every section and page. -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
+      <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="backgroundPaused" />
+    </div>
+    <!--
+      Page rulers: tick marks down the left and right edges of the viewport (medium screens and up).
+      The frame stays fixed; the ticks slide and an accent marker shows the scroll position (--ruler-* set on scroll).
+    -->
+    <div ref="rulers" aria-hidden="true" class="hidden md:block">
+      <div v-for="edge in ['left-0', 'right-0 page-ruler-right']" :key="edge" class="page-ruler pointer-events-none fixed inset-y-0 -z-10" :class="edge">
+        <div class="page-ruler-ticks" />
+        <div class="page-ruler-marker" />
+      </div>
+    </div>
     <PortalIntro v-if="showIntro" :portal="portal" @done="finishIntro" />
     <!-- Sidebar layout: the sidebar replaces the navbar (and the hero) on large screens -->
     <PortalDock v-if="dock" :portal="portal" />

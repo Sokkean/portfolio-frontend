@@ -10,7 +10,6 @@ await usePageSeo('blog', { title: () => 'Blog' });
 
 <template>
   <div class="relative mx-auto max-w-6xl px-4 pt-36 pb-12 sm:px-6">
-    <PortalBackgroundBlobs fixed />
     <PortalSectionHeading label="Blog" heading="Articles" subheading="Notes on backend development, databases and architecture." />
     <PortalFilterBar v-if="(posts?.length ?? 0) > 3" v-model:query="query" v-model:tag="tag" :tags="tags" placeholder="Search articles…" />
     <div v-if="filtered.length" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
