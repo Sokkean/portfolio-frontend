@@ -7,18 +7,29 @@ import type { Portal } from '~/types/api';
  * Logo color `text` / `primary` uses the logo as a mask filled with that theme color, so a
  * one-color logo stays readable in both dark and light mode; `original` shows the file as is.
  */
-/** `height`: logo height in px (56 in the floating bars, smaller in the v2 navbar). */
-const props = withDefaults(defineProps<{ portal: Portal; height?: number }>(), { height: 56 });
+/**
+ * `height`: logo height in px (56 in the floating bars, smaller in the v2 navbar).
+ * `maxWidth`: the widest the logo may be (256 by default); a wider logo is scaled down to fit.
+ */
+const props = withDefaults(defineProps<{ portal: Portal; height?: number; maxWidth?: number }>(), { height: 56, maxWidth: 256 });
 const name = computed(() => siteBrand(props.portal));
 const logo = computed(() => props.portal.settings.general?.logo ?? null);
 const color = computed(() => props.portal.settings.general?.logoColor ?? 'text');
-/** The mask needs a size: `height` px tall, width from the file's aspect ratio (max 256px). */
-const maskStyle = computed(() => {
+/** The logo's box: `height` px tall at the file's aspect ratio, scaled down to `maxWidth`. */
+const size = computed(() => {
   const l = logo.value;
   if (!l?.width || !l.height) return null;
+  const ratio = l.width / l.height;
+  const width = Math.min(props.maxWidth, Math.round(props.height * ratio));
+  return { width, height: Math.round(width / ratio) };
+});
+/** The mask needs that size. */
+const maskStyle = computed(() => {
+  const l = logo.value;
+  if (!l || !size.value) return null;
   return {
-    width: `${Math.min(256, Math.round((props.height * l.width) / l.height))}px`,
-    height: `${props.height}px`,
+    width: `${size.value.width}px`,
+    height: `${size.value.height}px`,
     maskImage: `url("${l.url}")`,
     WebkitMaskImage: `url("${l.url}")`,
   };
@@ -34,7 +45,7 @@ const maskStyle = computed(() => {
     :class="color === 'primary' ? 'bg-primary' : 'bg-text'"
     :style="maskStyle"
   />
-  <img v-else-if="logo" :src="logo.url" :alt="name" :width="logo.width ?? undefined" :height="logo.height ?? undefined" decoding="async" class="brand-logo block w-auto max-w-64 object-contain" :style="{ height: `${height}px` }" />
+  <img v-else-if="logo" :src="logo.url" :alt="name" :width="logo.width ?? undefined" :height="logo.height ?? undefined" decoding="async" class="brand-logo block w-auto object-contain" :style="{ height: `${size?.height ?? height}px`, maxWidth: `${maxWidth}px` }" />
   <template v-else>{{ name }}</template>
 </template>
 

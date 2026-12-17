@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Traffic } from '~/components/admin/AdminTraffic.vue';
 import type { ContentStatus, MessageStatus } from '~/types/api';
 
 definePageMeta({ layout: 'admin' });
@@ -7,14 +8,15 @@ interface Dashboard {
   totals: { projectsPublished: number; projectsDraft: number; unreadMessages: number; totalMessages: number; cvDownloads: number };
   latestMessages: { id: number; name: string; subject: string | null; status: MessageStatus; createdAt: string }[];
   recentProjects: { id: number; title: { en: string }; status: ContentStatus; updatedAt: string }[];
-  visitors: { pageviews?: { value?: number } | number; visitors?: { value?: number } | number } | null;
+  traffic: Traffic;
 }
 
 const api = useApi();
 const range = ref<'7d' | '30d' | '90d'>('30d');
-const { data, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/admin/dashboard', { range: range.value }), { watch: [range] });
-
-const statValue = (v: { value?: number } | number | undefined) => (typeof v === 'number' ? v : (v?.value ?? 0));
+const RANGE_LABELS = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days' } as const;
+/** Days on the chart are counted in the admin's own time zone. */
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const { data, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/admin/dashboard', { range: range.value, tz }), { watch: [range] });
 const cards = computed(() => {
   const t = data.value?.totals;
   if (!t) return [];
@@ -52,13 +54,7 @@ const cards = computed(() => {
       </NuxtLink>
     </div>
 
-    <AdminCard v-if="data" title="Visitors" description="From Umami (privacy-friendly, no cookies).">
-      <div v-if="data.visitors" class="grid gap-4 sm:grid-cols-2">
-        <div><p class="text-sm text-muted">Visitors</p><p class="text-2xl font-bold text-text">{{ statValue(data.visitors.visitors) }}</p></div>
-        <div><p class="text-sm text-muted">Page views</p><p class="text-2xl font-bold text-text">{{ statValue(data.visitors.pageviews) }}</p></div>
-      </div>
-      <p v-else class="text-sm text-muted">Not connected. Set UMAMI_API_URL, UMAMI_API_TOKEN and UMAMI_WEBSITE_ID in backend/.env.</p>
-    </AdminCard>
+    <AdminTraffic v-if="data?.traffic" :traffic="data.traffic" :range-label="RANGE_LABELS[range]" />
 
     <div v-if="data" class="grid gap-6 lg:grid-cols-2">
       <AdminCard title="Latest messages">

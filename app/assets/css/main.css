@@ -326,7 +326,7 @@ html.no-anim *::after {
 }
 
 /*
- * Page rulers (PortalRulers): measuring scales on the left and right viewport edges, from under
+ * Page ruler (PortalRulers): a measuring scale on the right viewport edge, from under
  * the 48px navbar down. Small tick every 8px, medium every 40px, long every 80px (gradients).
  * The layout sets --ruler-shift (ticks slide, looping every 80px) and --ruler-progress (0 … 1)
  * on .page-rulers; the marker and the rolling-digit readout follow it. Transform only.
@@ -342,19 +342,13 @@ html.no-anim *::after {
 }
 .page-ruler {
   position: fixed;
-  top: 3rem;
+  top: var(--ruler-top);
   bottom: 0;
   z-index: 35;
   width: 20px;
   overflow: hidden;
   --tick: var(--line);
   --tick-strong: var(--line-strong);
-}
-.page-ruler-left {
-  left: 0;
-  border-right: 1px solid var(--line);
-  pointer-events: none;
-  --edge: left;
 }
 .page-ruler-right {
   right: 0;
@@ -363,9 +357,6 @@ html.no-anim *::after {
   cursor: ns-resize;
   touch-action: none;
   --edge: right;
-}
-.page-ruler-left {
-  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
 }
 .page-ruler-ticks {
   position: absolute;
@@ -392,13 +383,13 @@ html.no-anim *::after {
   width: 100%;
   height: 2px;
   background: var(--color-primary);
-  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 3rem - 2px)), 0);
+  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - var(--ruler-top) - 2px)), 0);
   will-change: transform;
 }
 /* the % readout, beside the right marker: an accent chip with rolling digits */
 .page-ruler-readout {
   position: fixed;
-  top: calc(3rem - 7px);
+  top: calc(var(--ruler-top) - 7px);
   right: 26px;
   z-index: 35;
   display: inline-flex;
@@ -414,7 +405,7 @@ html.no-anim *::after {
   line-height: 1;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
-  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 3rem - 2px)), 0);
+  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - var(--ruler-top) - 2px)), 0);
   will-change: transform;
 }
 .page-ruler-readout::after {
@@ -449,6 +440,33 @@ html.no-anim *::after {
 .page-rulers.is-dragging .page-ruler-readout {
   outline: 1px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Rulers start under the 48px navbar (no bar above them in the Minimal layout's left strip, md+). */
+html {
+  --ruler-top: 3rem;
+}
+
+/*
+ * Minimal layout (version 2.1), md and up: the navigation is a 64px strip on the left edge plus a
+ * 40px info bar along the top (PortalTopbar), so the page shifts right by the strip, the ruler
+ * starts under the info bar and the hero starts right below it.
+ */
+@media (width >= 48rem) {
+  html.layout-topbar {
+    --ruler-top: 2.5rem;
+    scroll-padding-top: 4rem;
+  }
+  /* the hero starts right under the 40px info bar instead of centering in a full screen */
+  html.layout-topbar #home {
+    align-items: flex-start;
+    min-height: 0;
+    padding-top: 5.5rem;
+    padding-bottom: 5rem;
+  }
+  html.layout-topbar body {
+    padding-left: 4rem;
+  }
 }
 
 /* Dock layout (theme.layout = dock): one focused centered column, room at the bottom for the dock. */

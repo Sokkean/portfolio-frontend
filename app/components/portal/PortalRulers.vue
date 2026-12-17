@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * Page rulers (version 2): measuring scales fixed on the left and right edges of the viewport,
- * from under the 48px navbar to the bottom (medium screens and up).
+ * Page ruler (version 2): a measuring scale fixed on the right edge of the viewport, from under
+ * the top bar to the bottom (medium screens and up).
  *
- * The right ruler is the page's scrollbar (the native one is hidden while it is shown,
+ * The ruler is the page's scrollbar (the native one is hidden while it is shown,
  * html.ruler-on): an accent marker shows the scroll position with a rolling-digit % readout,
  * and clicking or dragging anywhere on it scrolls the page there. Wheel, keyboard and touch
- * scrolling are unchanged. The left ruler is the mirrored scale with its own marker.
+ * scrolling are unchanged.
  *
  * On scroll the ticks slide at half the page speed (looping every 80px, one long-tick period).
  * One passive, rAF-throttled scroll listener; everything moves with transform only.
@@ -75,10 +75,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="page-rulers hidden md:block" :class="[animate === false && 'is-still', dragging && 'is-dragging']">
-    <div class="page-ruler page-ruler-left" aria-hidden="true">
-      <div class="page-ruler-ticks" />
-      <div class="page-ruler-marker" />
-    </div>
     <div
       ref="rail"
       class="page-ruler page-ruler-right"

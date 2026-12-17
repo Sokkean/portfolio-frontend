@@ -36,7 +36,7 @@ const themeCss = computed(() => {
 useHead({
   htmlAttrs: {
     class: computed(() =>
-      ['site-v2', !glass.value && 'no-glass', !animations.value && 'no-anim', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
+      ['site-v2', !glass.value && 'no-glass', !animations.value && 'no-anim', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', topbar.value && 'layout-topbar', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
         .filter(Boolean)
         .join(' '),
     ),
@@ -72,7 +72,7 @@ const backgroundPaused = computed(() => showIntro.value && heroReplay.value === 
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
       <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="backgroundPaused" />
     </div>
-    <!-- Page rulers on both viewport edges; the right one is the scrollbar (PortalRulers). Hidden beside the sidebar. -->
+    <!-- Page ruler on the right viewport edge, also the scrollbar (PortalRulers). Hidden beside the sidebar. -->
     <PortalRulers v-if="!sidebar" :animate="animations" />
     <PortalIntro v-if="showIntro" :portal="portal" @done="finishIntro" />
     <!-- Sidebar layout: the sidebar replaces the navbar (and the hero) on large screens -->
