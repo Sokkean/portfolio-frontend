@@ -4,7 +4,7 @@ withDefaults(defineProps<{ color?: 'primary' | 'success' | 'danger' | 'muted' | 
 
 <template>
   <span
-    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+    class="ui-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
     :class="{
       primary: 'bg-primary/15 text-primary',
       success: 'bg-success/15 text-success',

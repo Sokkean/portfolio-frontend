@@ -10,7 +10,8 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/icon', '@pinia/nuxt', '@vueuse/nuxt'],
 
-  css: ['@fontsource-variable/space-grotesk', '~/assets/css/main.css'],
+  // Archivo with its width axis (wide display headings), Geist Mono for labels and buttons.
+  css: ['@fontsource-variable/archivo/wdth.css', '@fontsource-variable/geist-mono', '~/assets/css/main.css'],
 
   // components/sections/SectionHero.vue → <SectionHero> (not <SectionsSectionHero>)
   components: [{ path: '~/components/sections', pathPrefix: false }, '~/components'],

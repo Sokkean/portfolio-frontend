@@ -5,7 +5,7 @@ await usePageSeo('contact');
 </script>
 
 <template>
-  <div class="relative pt-16">
+  <div class="relative pt-12">
     <SectionContact v-if="section && portal" :section="section" :portal="portal" />
   </div>
 </template>

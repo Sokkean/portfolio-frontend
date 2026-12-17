@@ -4,7 +4,7 @@ import type { HeroContent } from '~/utils/hero';
 
 /**
  * Hero in the layout's section style (useSectionStyle); name, title, photo come from Profile, texts from Portal Content.
- *   cards     name + typing line + buttons beside a tilted glass photo tile with floating badges
+ *   cards     (version 2) huge wide uppercase wordmark, centered, in a hairline box with corner readouts
  *   editorial giant name across the width, small round photo inline, a bottom row under a hairline
  *   compact   short intro: "Hi, I'm …" beside a round photo, typing line, small buttons
  */
@@ -16,6 +16,7 @@ const props = defineProps<{
 const style = useSectionStyle();
 const profile = computed(() => props.portal.profile);
 const firstName = computed(() => profile.value.fullName.trim().split(/\s+/)[0]);
+const year = new Date().getFullYear();
 const words = computed(() => (props.section.content.typingWords?.length ? props.section.content.typingWords : [profile.value.title]));
 const animations = computed(() => props.portal.settings.animations?.enabled !== false && props.portal.activeFeatures.includes('portal_animations'));
 const typing = computed(() => animations.value && props.portal.settings.animations?.typingEffect !== false);
@@ -113,68 +114,61 @@ const nameLines = computed(() => {
       </div>
     </div>
 
-    <!-- Cards: text beside a tilted glass photo tile -->
-    <div v-else class="scroll-hero-exit relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr]">
-      <div class="parallax order-2 lg:order-1" style="--depth: -10">
-        <span class="h-slide glass-solid inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted">
-          <span class="size-2 animate-pulse rounded-full bg-primary" />
+    <!--
+      Cards (version 2): a hairline box with corner ticks and mono readouts at its corners; inside,
+      centered, the name as a huge wide uppercase wordmark, the typing line, text, buttons and a meta row.
+    -->
+    <template v-else>
+      <div class="pointer-events-none absolute inset-x-4 top-16 bottom-6 border border-line sm:inset-x-6 sm:top-20 md:inset-x-10" aria-hidden="true">
+        <span class="tick -top-[6px] -left-[6px]" /><span class="tick -top-[6px] -right-[6px]" />
+        <span class="tick -bottom-[6px] -left-[6px]" /><span class="tick -right-[6px] -bottom-[6px]" />
+        <span class="h-rise hud-label absolute top-3 left-4 text-faint" style="animation-delay: 700ms">{{ firstName }} / Portfolio</span>
+        <span class="h-rise hud-label absolute top-3 right-4 hidden text-faint sm:block" style="animation-delay: 760ms">{{ profile.location || profile.title }}</span>
+        <span class="h-rise hud-label absolute right-4 bottom-3 hidden text-faint sm:block" style="animation-delay: 820ms">© {{ year }}</span>
+      </div>
+
+      <div class="scroll-hero-exit relative mx-auto flex w-full max-w-5xl flex-col items-center px-2 text-center">
+        <span class="h-slide chip text-muted">
+          <span class="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
           {{ section.content.greeting }}
         </span>
 
-        <h1 class="mt-6 text-6xl leading-[0.95] font-extrabold tracking-tighter text-text uppercase sm:text-7xl lg:text-8xl">
-          <!-- each line slides up from behind a mask and comes into focus -->
-          <span v-for="(line, i) in nameLines" :key="i" class="block overflow-hidden pb-[0.08em]">
-            <span class="h-line block" :style="{ animationDelay: `${150 + i * 140}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>
-          </span>
-        </h1>
+        <div class="parallax mt-8 w-full" style="--depth: -8">
+          <h1 class="hero-wordmark text-text uppercase">
+            <!-- each line slides up from behind a mask and comes into focus -->
+            <span v-for="(line, i) in nameLines" :key="i" class="block overflow-hidden pb-[0.04em]">
+              <span class="h-line block" :style="{ animationDelay: `${150 + i * 140}ms` }"><span :class="i === nameLines.length - 1 && 'hero-name'">{{ line }}</span></span>
+            </span>
+          </h1>
+        </div>
 
-        <p class="h-wipe mt-6 min-h-[1.6em] font-mono text-lg text-primary sm:text-xl" style="animation-delay: 450ms">
-          <span class="text-muted">&gt;_</span> <PortalTypingText :words="words" :enabled="typing" />
+        <p class="h-wipe mt-8 min-h-[1.6em] font-mono text-base text-primary sm:text-lg" style="animation-delay: 450ms">
+          <span class="text-faint">&gt;_</span> <PortalTypingText :words="words" :enabled="typing" />
         </p>
 
-        <p class="h-rise mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg" style="animation-delay: 600ms">
+        <p class="h-rise mt-4 max-w-xl leading-relaxed text-muted sm:text-lg" style="animation-delay: 600ms">
           {{ section.content.description || profile.bio }}
         </p>
 
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="mt-9 flex flex-wrap justify-center gap-3">
           <PortalHeroButtons :content="section.content" />
         </div>
-      </div>
 
-      <!-- Photo tile with floating info badges -->
-      <div class="order-1 flex justify-center lg:order-2 lg:justify-end">
-        <div class="h-flip relative" style="animation-delay: 300ms">
-          <div class="glow absolute -inset-24" style="--glow-strength: 35%" aria-hidden="true" />
-          <div class="parallax" style="--depth: 16"><div class="tilt">
-          <div class="glass-solid glass-highlight relative rotate-2 rounded-[2rem] p-2.5 transition duration-500 hover:rotate-0" :class="animations && 'animate-float'">
-            <img
-              v-if="profile.avatar"
-              :src="profile.avatar.url"
-              :alt="profile.fullName"
-              width="400"
-              height="480"
-              fetchpriority="high"
-              decoding="async"
-              class="aspect-[5/6] w-64 rounded-[1.6rem] object-cover sm:w-72 lg:w-80"
-            />
-            <div v-else class="grid aspect-[5/6] w-64 place-items-center rounded-[1.6rem] bg-gradient-to-br from-primary/30 to-transparent sm:w-72 lg:w-80">
-              <span class="text-8xl font-extrabold text-primary/80">{{ profile.fullName.slice(0, 1) }}</span>
-            </div>
-          </div>
-          </div></div>
-
-          <div v-if="profile.yearsExperience" class="parallax absolute -bottom-5 -left-6 z-10 sm:-left-10" style="--depth: 30"><div class="h-badge glass-solid rounded-2xl px-4 py-3 shadow-xl" style="animation-delay: 1000ms">
-            <p class="text-2xl leading-none font-extrabold text-text">{{ profile.yearsExperience }}+</p>
-            <p class="mt-1 text-xs text-muted">years of experience</p>
-          </div></div>
-          <div v-if="profile.availableForHire" class="parallax absolute -top-4 -right-3 z-10 sm:-right-6" style="--depth: 36"><div style="animation-delay: 1150ms" class="h-badge glass-solid flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold text-success shadow-xl">
-            <span class="size-2 animate-pulse rounded-full bg-success" /> Open for work
-          </div></div>
+        <!-- meta row: photo · experience · availability -->
+        <div class="h-rise mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 hud-label text-muted" style="animation-delay: 900ms">
+          <img v-if="profile.avatar" :src="profile.avatar.url" :alt="profile.fullName" width="40" height="40" fetchpriority="high" decoding="async" class="size-10 border border-line object-cover" />
+          <span v-if="profile.yearsExperience">{{ profile.yearsExperience }}+ years experience</span>
+          <span v-if="profile.yearsExperience && profile.availableForHire" class="text-faint" aria-hidden="true">·</span>
+          <span v-if="profile.availableForHire" class="inline-flex items-center gap-2 text-success"><span class="size-1.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> Open for work</span>
         </div>
       </div>
-    </div>
 
-    <a v-if="style !== 'compact'" href="#about" class="hero-scroll-hint absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted hover:text-text sm:block" aria-label="Scroll down">
+      <a href="#about" class="hero-scroll-hint hud-label absolute bottom-9 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-muted hover:text-text sm:flex md:left-14 md:translate-x-0" aria-label="Scroll down">
+        <Icon name="lucide:arrow-down" class="animate-bounce-soft size-3.5" /> Scroll
+      </a>
+    </template>
+
+    <a v-if="style === 'editorial'" href="#about" class="hero-scroll-hint absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted hover:text-text sm:block" aria-label="Scroll down">
       <Icon name="lucide:mouse" class="animate-bounce-soft size-6" />
     </a>
   </section>
@@ -213,6 +207,15 @@ const nameLines = computed(() => {
   to { opacity: 1; transform: none; }
 }
 @keyframes h-wave { from { opacity: 0.9; transform: scale(0); } to { opacity: 0; transform: scale(9); } }
+
+/* Version 2 wordmark: Archivo at its widest, sized to the frame. */
+.hero-wordmark {
+  font-weight: 760;
+  font-stretch: 125%;
+  font-size: clamp(3rem, 11.5vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
 
 .hero-name {
   background: linear-gradient(90deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 60%, var(--color-text)), var(--color-primary));

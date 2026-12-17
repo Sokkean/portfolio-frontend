@@ -64,7 +64,7 @@ await usePageSeo('projects', {
 
     <section v-if="p.related.length" class="mt-16">
       <h2 class="mb-6 text-xl font-semibold text-text">Related projects</h2>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         <PortalProjectCard v-for="(r, i) in p.related" :key="r.id" :project="r" :index="i" />
       </div>
     </section>

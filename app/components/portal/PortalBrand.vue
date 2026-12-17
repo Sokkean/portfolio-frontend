@@ -7,16 +7,18 @@ import type { Portal } from '~/types/api';
  * Logo color `text` / `primary` uses the logo as a mask filled with that theme color, so a
  * one-color logo stays readable in both dark and light mode; `original` shows the file as is.
  */
-const props = defineProps<{ portal: Portal }>();
+/** `height`: logo height in px (56 in the floating bars, smaller in the v2 navbar). */
+const props = withDefaults(defineProps<{ portal: Portal; height?: number }>(), { height: 56 });
 const name = computed(() => siteBrand(props.portal));
 const logo = computed(() => props.portal.settings.general?.logo ?? null);
 const color = computed(() => props.portal.settings.general?.logoColor ?? 'text');
-/** The mask needs a size: 56px tall, width from the file's aspect ratio (max 256px). */
+/** The mask needs a size: `height` px tall, width from the file's aspect ratio (max 256px). */
 const maskStyle = computed(() => {
   const l = logo.value;
   if (!l?.width || !l.height) return null;
   return {
-    width: `${Math.min(256, Math.round((56 * l.width) / l.height))}px`,
+    width: `${Math.min(256, Math.round((props.height * l.width) / l.height))}px`,
+    height: `${props.height}px`,
     maskImage: `url("${l.url}")`,
     WebkitMaskImage: `url("${l.url}")`,
   };
@@ -28,11 +30,11 @@ const maskStyle = computed(() => {
     v-if="logo && color !== 'original' && maskStyle"
     role="img"
     :aria-label="name"
-    class="brand-logo brand-mask block h-14"
+    class="brand-logo brand-mask block"
     :class="color === 'primary' ? 'bg-primary' : 'bg-text'"
     :style="maskStyle"
   />
-  <img v-else-if="logo" :src="logo.url" :alt="name" :width="logo.width ?? undefined" :height="logo.height ?? undefined" decoding="async" class="brand-logo block h-14 w-auto max-w-64 object-contain" />
+  <img v-else-if="logo" :src="logo.url" :alt="name" :width="logo.width ?? undefined" :height="logo.height ?? undefined" decoding="async" class="brand-logo block w-auto max-w-64 object-contain" :style="{ height: `${height}px` }" />
   <template v-else>{{ name }}</template>
 </template>
 

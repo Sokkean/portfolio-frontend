@@ -23,7 +23,7 @@ const props = withDefaults(
 const { onPointerDown, ripples } = useRipple();
 
 const classes = computed(() => [
-  'group relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-lg font-medium',
+  'ui-btn group relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-lg font-medium',
   'transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
   {
@@ -54,6 +54,7 @@ const isExternalHref = computed(() => props.external || (props.href ? isExternal
     :target="isExternalHref ? '_blank' : undefined"
     :rel="isExternalHref ? 'noopener noreferrer' : undefined"
     :class="classes"
+    :data-variant="variant"
     @pointerdown="onPointerDown"
   >
     <span

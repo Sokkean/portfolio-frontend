@@ -8,7 +8,7 @@ const { data: posts } = await usePublicData<PostCard[]>('latest-posts', '/public
 <template>
   <section id="blog" class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
     <PortalSectionHeading :label="section.content.label" :heading="section.heading" :subheading="section.subheading" />
-    <div v-if="posts?.length" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-if="posts?.length" class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       <PortalPostCard v-for="(post, i) in posts" :key="post.id" :post="post" :index="i" />
     </div>
     <UiEmpty v-else icon="lucide:notebook-pen" title="Articles coming soon" />

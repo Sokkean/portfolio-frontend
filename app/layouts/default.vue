@@ -36,7 +36,7 @@ const themeCss = computed(() => {
 useHead({
   htmlAttrs: {
     class: computed(() =>
-      [!glass.value && 'no-glass', !animations.value && 'no-anim', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
+      ['site-v2', !glass.value && 'no-glass', !animations.value && 'no-anim', sidebar.value && 'layout-sidebar', dock.value && 'layout-dock', portal.value?.settings.animations?.scrollReveal === false && 'no-reveal']
         .filter(Boolean)
         .join(' '),
     ),
@@ -64,28 +64,6 @@ if (route.path !== '/') introDone.value = true;
  */
 const heroReplay = useState<number>('hero-replay', () => 0);
 const backgroundPaused = computed(() => showIntro.value && heroReplay.value === 0);
-
-/**
- * Rulers react to scrolling: the ticks slide at half the page speed (looping every 80px, one
- * long-tick period) and a marker travels down the ruler with the scroll progress.
- * One passive, rAF-throttled listener; off when animations are disabled or motion is reduced.
- */
-const rulers = shallowRef<HTMLElement | null>(null);
-onMounted(() => {
-  if (!animations.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let frame = 0;
-  const apply = () => {
-    frame = 0;
-    const el = rulers.value;
-    if (!el) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    el.style.setProperty('--ruler-shift', `${(-(window.scrollY * 0.5) % 80).toFixed(1)}px`);
-    el.style.setProperty('--ruler-progress', max > 0 ? Math.min(window.scrollY / max, 1).toFixed(4) : '0');
-  };
-  useEventListener(window, 'scroll', () => (frame ||= requestAnimationFrame(apply)), { passive: true });
-  apply();
-  onBeforeUnmount(() => cancelAnimationFrame(frame));
-});
 </script>
 
 <template>
@@ -94,16 +72,8 @@ onMounted(() => {
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
       <PortalHeroBackground :theme="portal.settings.theme" :animate="animations" :paused="backgroundPaused" />
     </div>
-    <!--
-      Page rulers: tick marks down the left and right edges of the viewport (medium screens and up).
-      The frame stays fixed; the ticks slide and an accent marker shows the scroll position (--ruler-* set on scroll).
-    -->
-    <div ref="rulers" aria-hidden="true" class="hidden md:block">
-      <div v-for="edge in ['left-0', 'right-0 page-ruler-right']" :key="edge" class="page-ruler pointer-events-none fixed inset-y-0 -z-10" :class="edge">
-        <div class="page-ruler-ticks" />
-        <div class="page-ruler-marker" />
-      </div>
-    </div>
+    <!-- Page rulers on both viewport edges; the right one is the scrollbar (PortalRulers). Hidden beside the sidebar. -->
+    <PortalRulers v-if="!sidebar" :animate="animations" />
     <PortalIntro v-if="showIntro" :portal="portal" @done="finishIntro" />
     <!-- Sidebar layout: the sidebar replaces the navbar (and the hero) on large screens -->
     <PortalDock v-if="dock" :portal="portal" />
@@ -111,8 +81,9 @@ onMounted(() => {
     <PortalFullscreenNav v-else-if="fullscreen" :portal="portal" />
     <div v-else :class="sidebar && 'lg:hidden'"><PortalNavbar :portal="portal" /></div>
     <PortalSidebar v-if="sidebar" :portal="portal" class="hidden lg:flex" />
-    <div class="min-w-0">
-      <main class="relative isolate">
+    <!-- Version 2 frame: one 1280px column with hairline sides; sections are numbered bands inside it (main.css). -->
+    <div class="site-frame min-w-0">
+      <main id="main" class="relative isolate">
         <slot />
       </main>
       <PortalFooter :portal="portal" />

@@ -3,14 +3,12 @@ import type { PortalSection, ProjectCard } from '~/types/api';
 
 /**
  * Featured projects in the layout's section style (useSectionStyle):
- *   cards     large glass showcase cards (image beside the text when the project has one)
+ *   cards     (version 2) numbered cards in a hairline grid (PortalProjectCard)
  *   editorial numbered hairline rows, thumbnail on the right when there is one
  *   compact   two-column grid of small cards with stack badges
  */
 defineProps<{ section: PortalSection<{ label?: string; viewAllLabel?: string }> }>();
 const style = useSectionStyle();
-/** Showcase cards slide in from alternating sides. */
-const side = (i: number) => (i % 2 ? 'right' : 'left');
 const { data: projects } = await usePublicData<ProjectCard[]>('featured-projects', '/public/projects', {
   query: { featured: 'true', limit: 6 },
 });
@@ -22,41 +20,9 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     <PortalSectionHeading :label="section.content.label" :heading="section.heading" :subheading="section.subheading" />
 
     <template v-if="projects?.length">
-      <!-- Cards: showcase -->
-      <div v-if="style === 'cards'" class="space-y-6">
-        <article
-          v-for="(project, i) in projects"
-          :key="project.id"
-          v-reveal:[side(i)]
-          class="group glass glass-highlight grid items-center gap-6 overflow-hidden rounded-3xl p-6 transition duration-300 hover:border-primary/40 sm:p-8"
-          :class="project.thumbnail && 'lg:grid-cols-2 lg:gap-10'"
-        >
-          <NuxtLink
-            v-if="project.thumbnail"
-            :to="`/projects/${project.slug}`"
-            class="relative block aspect-16/10 overflow-hidden rounded-2xl"
-            :class="i % 2 === 1 && 'lg:order-2'"
-            :aria-label="project.title"
-          >
-            <img :src="project.thumbnail.url" :alt="project.title" loading="lazy" class="scroll-parallax size-full object-cover transition duration-700 group-hover:scale-105" />
-          </NuxtLink>
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <span class="font-mono text-5xl font-extrabold text-primary/25">{{ number(i) }}</span>
-              <span v-if="project.category" class="glass rounded-full px-3 py-1 text-xs font-semibold tracking-wide text-primary uppercase">{{ project.category.name }}</span>
-            </div>
-            <h3 class="text-3xl font-extrabold tracking-tight text-text">
-              <NuxtLink :to="`/projects/${project.slug}`" class="hover:text-primary">{{ project.title }}</NuxtLink>
-            </h3>
-            <p class="max-w-3xl text-muted">{{ project.summary }}</p>
-            <ul class="flex flex-wrap gap-2">
-              <li v-for="tag in project.tags" :key="tag.id" class="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm text-muted">
-                <Icon v-if="tag.icon" :name="tag.icon" class="size-4" />{{ tag.name }}
-              </li>
-            </ul>
-            <PortalProjectLinks :project="project" class="pt-2" />
-          </div>
-        </article>
+      <!-- Cards (version 2): numbered cards in a hairline grid -->
+      <div v-if="style === 'cards'" class="grid gap-px border border-line bg-line md:grid-cols-2">
+        <PortalProjectCard v-for="(project, i) in projects" :key="project.id" :project="project" :index="i % 2" :number="i + 1" />
       </div>
 
       <!-- Compact: two-column grid -->

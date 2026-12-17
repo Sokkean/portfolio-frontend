@@ -3,16 +3,16 @@
 /* Class-based dark mode: <html class="dark"> (docs/features/theme.md) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Theme tokens: Midnight Blue preset. Components use only these, never hex colors.
-   Glass colors are mixed from them, so every preset tints its own glass. ── */
+/* ── Theme tokens: Studio preset (warm paper / near black). Components use only these, never
+   hex colors. Glass colors and hairlines are mixed from them, so every preset tints its own. ── */
 :root {
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-muted: #475569;
-  --color-primary: #3b6cf6;
-  --color-primary-hover: #2f5be0;
+  --color-bg: #f2f1ee;
+  --color-surface: #faf9f7;
+  --color-border: #dcdad5;
+  --color-text: #101014;
+  --color-muted: #5a5a5e;
+  --color-primary: #2d81ff;
+  --color-primary-hover: #1659c4;
   --color-on-primary: #ffffff;
   --color-danger: #dc2626;
   --color-success: #16a34a;
@@ -28,13 +28,13 @@
 }
 
 .dark {
-  --color-bg: #0f172a;
-  --color-surface: #111a2e;
-  --color-border: #1e293b;
-  --color-text: #f1f5f9;
-  --color-muted: #94a3b8;
-  --color-primary: #4f7cff;
-  --color-primary-hover: #3b6cf6;
+  --color-bg: #121316;
+  --color-surface: #101014;
+  --color-border: #2a2b2e;
+  --color-text: #f2f1ee;
+  --color-muted: #9d9c99;
+  --color-primary: #2d81ff;
+  --color-primary-hover: #74aaff;
   --color-on-primary: #ffffff;
   --color-danger: #f87171;
   --color-success: #4ade80;
@@ -50,7 +50,12 @@
 }
 
 @theme inline {
-  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-faint: var(--faint);
+  --color-sunken: var(--sunken);
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
   --color-border: var(--color-border);
@@ -321,35 +326,65 @@ html.no-anim *::after {
 }
 
 /*
- * Page rulers (default layout): a fixed hairline with tick marks down each side of the viewport.
- * Small tick every 8px, medium every 40px, long every 80px (pure gradients). On scroll the layout
- * sets --ruler-shift (ticks slide, looping every 80px) and --ruler-progress (0 … 1, marker position);
- * both move with transform only.
+ * Page rulers (PortalRulers): measuring scales on the left and right viewport edges, from under
+ * the 48px navbar down. Small tick every 8px, medium every 40px, long every 80px (gradients).
+ * The layout sets --ruler-shift (ticks slide, looping every 80px) and --ruler-progress (0 … 1)
+ * on .page-rulers; the marker and the rolling-digit readout follow it. Transform only.
+ * The right ruler is the scrollbar: while it is shown, the native scrollbar is hidden.
  */
+@media (width >= 48rem) {
+  html.ruler-on {
+    scrollbar-width: none;
+  }
+  html.ruler-on::-webkit-scrollbar {
+    display: none;
+  }
+}
 .page-ruler {
-  width: 18px;
+  position: fixed;
+  top: 3rem;
+  bottom: 0;
+  z-index: 35;
+  width: 20px;
   overflow: hidden;
-  border-left: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+  --tick: var(--line);
+  --tick-strong: var(--line-strong);
+}
+.page-ruler-left {
+  left: 0;
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+  --edge: left;
 }
 .page-ruler-right {
-  transform: scaleX(-1);
+  right: 0;
+  border-left: 1px solid var(--line);
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  cursor: ns-resize;
+  touch-action: none;
+  --edge: right;
+}
+.page-ruler-left {
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
 }
 .page-ruler-ticks {
-  --tick: color-mix(in srgb, var(--color-text) 22%, transparent);
-  --tick-strong: color-mix(in srgb, var(--color-primary) 70%, transparent);
   position: absolute;
   inset: -80px 0;
   background-image:
     linear-gradient(to bottom, var(--tick-strong) 1px, transparent 1px),
     linear-gradient(to bottom, var(--tick) 1px, transparent 1px),
     linear-gradient(to bottom, var(--tick) 1px, transparent 1px);
-  background-size: 16px 80px, 10px 40px, 5px 8px;
+  background-size: 14px 80px, 9px 40px, 5px 8px;
   background-repeat: repeat-y;
-  background-position: left top;
+  background-position: var(--edge) top;
   transform: translate3d(0, var(--ruler-shift, 0px), 0);
   will-change: transform;
 }
-/* scroll position: a bright bar that travels from the top of the ruler to the bottom */
+.page-ruler-right:hover {
+  --tick: var(--line-strong);
+  --tick-strong: var(--color-text);
+}
+/* scroll position: a 2px accent bar across the ruler */
 .page-ruler-marker {
   position: absolute;
   top: 0;
@@ -357,9 +392,63 @@ html.no-anim *::after {
   width: 100%;
   height: 2px;
   background: var(--color-primary);
-  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-primary) 70%, transparent);
-  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 2px)), 0);
+  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 3rem - 2px)), 0);
   will-change: transform;
+}
+/* the % readout, beside the right marker: an accent chip with rolling digits */
+.page-ruler-readout {
+  position: fixed;
+  top: calc(3rem - 7px);
+  right: 26px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  pointer-events: none;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  transform: translate3d(0, calc(var(--ruler-progress, 0) * (100vh - 3rem - 2px)), 0);
+  will-change: transform;
+}
+.page-ruler-readout::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 6px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-primary);
+}
+.ruler-digits {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+.ruler-digit-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.ruler-digit-col > span {
+  display: block;
+  height: 1em;
+}
+.page-rulers.is-still .ruler-digit-col {
+  transition: none;
+}
+/* the readout grows a little while dragging */
+.page-rulers.is-dragging .page-ruler-readout {
+  outline: 1px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Dock layout (theme.layout = dock): one focused centered column, room at the bottom for the dock. */
@@ -405,6 +494,208 @@ html.layout-dock footer {
   & pre { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 0.75rem; padding: 1rem; overflow-x: auto; }
   & pre code { background: none; border: 0; padding: 0; }
   & img { border-radius: 0.75rem; margin: 1em 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * Version 2 "Studio" skin (portal only: html.site-v2, set by the default layout).
+ * A technical, editorial look: hairline borders, square corners, flat surfaces,
+ * uppercase monospace labels, corner ticks and numbered section bars.
+ * Everything is mixed from the theme tokens, so every preset keeps working.
+ * ══════════════════════════════════════════════════════════════════════════════ */
+html {
+  --line: color-mix(in srgb, var(--color-text) 15%, transparent);
+  --line-strong: color-mix(in srgb, var(--color-text) 40%, transparent);
+  --faint: color-mix(in srgb, var(--color-text) 45%, transparent);
+  --sunken: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+}
+
+/* Small uppercase monospace label (nav links, meta, section bars). */
+@utility hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+/* Wide display face for headings (Archivo's width axis). */
+@utility font-display {
+  font-weight: 620;
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+}
+/* Monospace chip: tags, statuses, badges. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* "+" corner tick, 11 × 11 px, centered on the corner it is placed at. */
+.tick {
+  pointer-events: none;
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+}
+
+/* Square corners everywhere in the portal (dots and avatars with rounded-full stay round). */
+html.site-v2 {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+html.site-v2 [class*='rounded-['] {
+  border-radius: 0;
+}
+/* Glass becomes flat, bordered paper. */
+html.site-v2 :is(.glass, .glass-solid, .glass-strong) {
+  background: var(--color-surface);
+  border-color: var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.site-v2 .glass-highlight::before {
+  display: none;
+}
+html.site-v2 .border-border {
+  border-color: var(--line);
+}
+/* Cards don't lift; the border darkens instead. */
+html.site-v2 .card-hover:hover {
+  transform: none;
+  border-color: var(--line-strong);
+}
+
+/*
+ * The frame: one 1280px column with hairline sides. Each home section is a band with a top
+ * hairline, corner ticks and a number (CSS counter, read by PortalSectionHeading's bar).
+ */
+.site-frame {
+  position: relative;
+  margin-inline: auto;
+  max-width: 80rem;
+  border-inline: 1px solid var(--line);
+  counter-reset: section;
+}
+.site-frame section[id] {
+  position: relative;
+  max-width: none;
+  padding-inline: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+@media (width >= 48rem) {
+  .site-frame section[id] {
+    padding-inline: 2.5rem;
+  }
+}
+.site-frame section[id]:first-of-type {
+  border-top: 0;
+}
+.site-frame section[id]:not(#home) {
+  counter-increment: section;
+  padding-top: 0;
+}
+/* Inner pages (projects, blog): the first band starts under the 48px navbar. */
+.site-frame section[id].page-top:not(#home) {
+  padding-top: 3rem;
+}
+.site-frame section[id]::before,
+.site-frame section[id]::after {
+  content: '';
+  position: absolute;
+  z-index: 31;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+}
+.site-frame section[id]::before {
+  left: -6px;
+}
+.site-frame section[id]::after {
+  right: -6px;
+}
+.site-frame section#home::before,
+.site-frame section#home::after {
+  display: none;
+}
+/* Section bars stick under the 48px navbar (no navbar beside the sidebar on large screens). */
+.section-bar {
+  top: 3rem;
+}
+@media (width >= 64rem) {
+  html.layout-sidebar .section-bar {
+    top: 0;
+  }
+}
+.section-number::before {
+  content: counter(section, decimal-leading-zero);
+}
+
+/* Buttons (UiButton, portal only): monospace, uppercase, square; primary is inverted ink. */
+html.site-v2 .ui-btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+html.site-v2 .ui-btn:hover {
+  transform: none;
+}
+html.site-v2 .ui-btn[data-variant='primary'] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+html.site-v2 .ui-btn[data-variant='primary']:hover {
+  opacity: 0.82;
+}
+html.site-v2 .ui-btn[data-variant='secondary'] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--line-strong);
+}
+html.site-v2 .ui-btn[data-variant='secondary']:hover,
+html.site-v2 .ui-btn[data-variant='ghost']:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-color: var(--color-text);
+}
+/* Badges become monospace chips. */
+html.site-v2 .ui-badge {
+  border-radius: 0;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* A faint scanline texture over the page background. */
+html.site-v2 body {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--color-text) 2.5%, transparent) 3px 4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

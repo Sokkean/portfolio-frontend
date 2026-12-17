@@ -37,7 +37,7 @@ await usePageSeo('blog', {
     <PortalShareButtons class="mt-8" :title="post.title" />
     <section v-if="post.related.length" class="mt-16">
       <h2 class="mb-6 text-xl font-semibold text-text">Related articles</h2>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         <PortalPostCard v-for="(r, i) in post.related" :key="r.id" :post="r" :index="i" />
       </div>
     </section>
