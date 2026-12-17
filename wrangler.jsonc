@@ -29,5 +29,24 @@
     // "NUXT_PUBLIC_TURNSTILE_SITE_KEY": "",
     // "NUXT_PUBLIC_UMAMI_ID": "",
     // "NUXT_PUBLIC_UMAMI_HOST": ""
+  },
+
+  "env": {
+    // Preview of the new design (branch new-version-2.1) on its own Worker, so the live site is untouched.
+    // Deploy: pnpm build && pnpm cf:deploy:v2 (= wrangler deploy --env v2)
+    //   → https://portfolio-frontend-v2.<your-subdomain>.workers.dev
+    // Secrets belong to each Worker, so set them once for this one too:
+    //   pnpm wrangler secret put NUXT_API_PROXY_SECRET --env v2
+    //   pnpm wrangler secret put NUXT_REVALIDATE_SECRET --env v2
+    // vars are not inherited from the top level, so they are repeated. NUXT_PUBLIC_SITE_URL stays the live
+    // domain so canonical links point at sokkean.site and the preview is not indexed as a duplicate.
+    "v2": {
+      "name": "portfolio-frontend-v2",
+      "workers_dev": true,
+      "vars": {
+        "NUXT_PUBLIC_SITE_URL": "https://sokkean.site",
+        "NUXT_API_BASE": "https://api.portfolio.sokkean.site/api"
+      }
+    }
   }
 }
